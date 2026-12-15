@@ -1,0 +1,17 @@
+{
+  "datapack_name": "WSC_Auto_Datapack_2026_15",
+  "target_version": "2026.15",
+  "base_year": 2026,
+  "generation_rules": {
+    "total_players": 10000,
+    "min_overall": 55,
+    "max_overall": 94,
+    "min_age": 16,
+    "max_age": 38,
+    "default_nationality": "Brazil"
+  },
+  "schema_mapping": {
+    "players_file": "players.csv",
+    "columns": ["player_id", "name", "nationality", "age", "overall", "potential", "club_id"]
+  }
+}

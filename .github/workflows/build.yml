@@ -1,0 +1,27 @@
+name: Gerar Datapack WSC Automaticamente
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-datapack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gerar e validar datapack
+        run: python3 generator/build_datapack.py
+
+      - name: Publicar ZIP gerado para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: datapack-wsc-pronto
+          path: output/*.zip

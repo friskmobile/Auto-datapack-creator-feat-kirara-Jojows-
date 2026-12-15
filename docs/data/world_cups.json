@@ -1,0 +1,52 @@
+{
+  "2010": {
+    "title": "Copa do Mundo 2010 (África do Sul)",
+    "stars": [
+      {"name": "Andrés Iniesta", "nationality": "Spain", "age": 26, "position": "CM", "overall": 92, "potential": 94, "club": "Barcelona"},
+      {"name": "Xavi Hernández", "nationality": "Spain", "age": 30, "position": "CM", "overall": 93, "potential": 93, "club": "Barcelona"},
+      {"name": "David Villa", "nationality": "Spain", "age": 28, "position": "ATA", "overall": 90, "potential": 90, "club": "Valencia"},
+      {"name": "Wesley Sneijder", "nationality": "Netherlands", "age": 26, "position": "CM", "overall": 91, "potential": 92, "club": "Inter"},
+      {"name": "Diego Forlán", "nationality": "Uruguay", "age": 31, "position": "ATA", "overall": 90, "potential": 90, "club": "Atlético Madrid"},
+      {"name": "Lionel Messi", "nationality": "Argentina", "age": 23, "position": "PD", "overall": 94, "potential": 98, "club": "Barcelona"},
+      {"name": "Cristiano Ronaldo", "nationality": "Portugal", "age": 25, "position": "PE", "overall": 93, "potential": 96, "club": "Real Madrid"},
+      {"name": "Iker Casillas", "nationality": "Spain", "age": 29, "position": "GL", "overall": 91, "potential": 92, "club": "Real Madrid"}
+    ]
+  },
+  "2014": {
+    "title": "Copa do Mundo 2014 (Brasil)",
+    "stars": [
+      {"name": "Manuel Neuer", "nationality": "Germany", "age": 28, "position": "GL", "overall": 92, "potential": 93, "club": "Bayern München"},
+      {"name": "Toni Kroos", "nationality": "Germany", "age": 24, "position": "CM", "overall": 89, "potential": 93, "club": "Bayern München"},
+      {"name": "Bastian Schweinsteiger", "nationality": "Germany", "age": 29, "position": "VOL", "overall": 89, "potential": 90, "club": "Bayern München"},
+      {"name": "James Rodríguez", "nationality": "Colombia", "age": 22, "position": "CM", "overall": 89, "potential": 93, "club": "Monaco"},
+      {"name": "Neymar Jr", "nationality": "Brazil", "age": 22, "position": "PE", "overall": 90, "potential": 96, "club": "Barcelona"},
+      {"name": "Arjen Robben", "nationality": "Netherlands", "age": 30, "position": "PD", "overall": 91, "potential": 91, "club": "Bayern München"},
+      {"name": "Sergio Ramos", "nationality": "Spain", "age": 28, "position": "ZAG", "overall": 90, "potential": 91, "club": "Real Madrid"}
+    ]
+  },
+  "2018": {
+    "title": "Copa do Mundo 2018 (Rússia)",
+    "stars": [
+      {"name": "Kirara Hoshi", "nationality": "Japan", "age": 16, "position": "CM", "overall": 47, "potential": 99, "club": "Secret FC"},
+      {"name": "Kylian Mbappé", "nationality": "France", "age": 19, "position": "ATA", "overall": 87, "potential": 98, "club": "PSG"},
+      {"name": "N'Golo Kanté", "nationality": "France", "age": 27, "position": "VOL", "overall": 89, "potential": 91, "club": "Chelsea"},
+      {"name": "Luka Modrić", "nationality": "Croatia", "age": 32, "position": "CM", "overall": 92, "potential": 92, "club": "Real Madrid"},
+      {"name": "Eden Hazard", "nationality": "Belgium", "age": 27, "position": "PE", "overall": 91, "potential": 92, "club": "Chelsea"},
+      {"name": "Marcelo", "nationality": "Brazil", "age": 30, "position": "LE", "overall": 88, "potential": 88, "club": "Real Madrid"},
+      {"name": "Vinícius Júnior", "nationality": "Brazil", "age": 17, "position": "PE", "overall": 72, "potential": 96, "club": "Flamengo"},
+      {"name": "Erling Haaland", "nationality": "Norway", "age": 17, "position": "ATA", "overall": 69, "potential": 97, "club": "Molde"}
+    ]
+  },
+  "2022": {
+    "title": "Copa do Mundo 2022 (Catar)",
+    "stars": [
+      {"name": "Lionel Messi", "nationality": "Argentina", "age": 35, "position": "PD", "overall": 94, "potential": 94, "club": "PSG"},
+      {"name": "Kylian Mbappé", "nationality": "France", "age": 23, "position": "PE", "overall": 93, "potential": 97, "club": "PSG"},
+      {"name": "Julián Álvarez", "nationality": "Argentina", "age": 22, "position": "ATA", "overall": 83, "potential": 91, "club": "Manchester City"},
+      {"name": "Emiliano Martínez", "nationality": "Argentina", "age": 30, "position": "GL", "overall": 86, "potential": 87, "club": "Aston Villa"},
+      {"name": "Achraf Hakimi", "nationality": "Morocco", "age": 24, "position": "LD", "overall": 85, "potential": 90, "club": "PSG"},
+      {"name": "Enzo Fernández", "nationality": "Argentina", "age": 21, "position": "VOL", "overall": 82, "potential": 91, "club": "Benfica"},
+      {"name": "Vinícius Júnior", "nationality": "Brazil", "age": 22, "position": "PE", "overall": 89, "potential": 95, "club": "Real Madrid"}
+    ]
+  }
+}

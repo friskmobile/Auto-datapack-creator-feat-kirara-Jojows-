@@ -1,0 +1,8 @@
+{
+  "name": "WSC Studio Mobile",
+  "short_name": "WSC Studio",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1320",
+  "theme_color": "#15803d"
+}

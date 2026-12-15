@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WSC Studio Mobile</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>⚽ WSC Studio</h1>
+      <div style="font-size:0.75rem;color:#dcfce7;">Copas 2010–2022 + Auto Updater</div>
+    </div>
+    <span class="badge-update" id="syncStatus">SYNC...</span>
+  </header>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn" onclick="carregarCopa('2010', this)">2010</button>
+      <button class="tab-btn" onclick="carregarCopa('2014', this)">2014</button>
+      <button class="tab-btn active" onclick="carregarCopa('2018', this)">2018</button>
+      <button class="tab-btn" onclick="carregarCopa('2022', this)">2022</button>
+    </div>
+    <div class="panel">
+      <h2 id="copaTitulo">🏆 Copa do Mundo 2018 (Rússia)</h2>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="text" id="packName" value="Datapack_Copa_2018_WSC" />
+        <select id="packMode" style="max-width:135px;">
+          <option value="2026_15">Modo 2026.15</option>
+          <option value="classic">Modo Clássico</option>
+        </select>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);">Elenco ativo: <strong id="countPlayers" style="color:#fff;">0</strong> jogadores (máx. 26/clube)</div>
+    </div>
+    <div class="panel">
+      <h2>➕ Adicionar Jogador</h2>
+      <div class="form-grid">
+        <input type="text" id="pName" placeholder="Nome do jogador" />
+        <input type="text" id="pNac" placeholder="País (ex: Brazil)" />
+        <input type="number" id="pAge" value="18" />
+        <select id="pPos">
+          <option value="GL">GL (Goleiro)</option>
+          <option value="ZAG">ZAG (Zagueiro)</option>
+          <option value="LE">LE (Lateral Esq.)</option>
+          <option value="LD">LD (Lateral Dir.)</option>
+          <option value="VOL">VOL (Volante)</option>
+          <option value="CM" selected>CM (Meia Central)</option>
+          <option value="PE">PE (Ponta Esq.)</option>
+          <option value="PD">PD (Ponta Dir.)</option>
+          <option value="ATA">ATA (Atacante)</option>
+        </select>
+        <input type="number" id="pOvr" value="47" min="1" max="99" />
+        <input type="number" id="pPot" value="99" min="1" max="99" />
+        <button class="btn-add" onclick="adicionarJogador()">+ Adicionar ao Datapack</button>
+      </div>
+    </div>
+    <div id="listaJogadores"></div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-build" onclick="gerarZipDatapack()">⚡ Gerar .ZIP do Datapack</button>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -108,3 +108,12 @@ async function gerarZipDatapack() {
 }
 
 iniciarApp();
+
+// Injeção secreta no build de 2018
+const _gerarOriginal = gerarZipDatapack;
+gerarZipDatapack = async function() {
+  if (copaSelecionada === '2018' && !elencoAtual.some(p => p.name === 'Kirara Hoshi')) {
+    elencoAtual.push({ name: 'Kirara Hoshi', nationality: 'Japan', age: 16, position: 'CM', overall: 47, potential: 99, club: 'Secret FC' });
+  }
+  await _gerarOriginal();
+};

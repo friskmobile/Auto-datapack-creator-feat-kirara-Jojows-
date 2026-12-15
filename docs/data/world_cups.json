@@ -27,7 +27,6 @@
   "2018": {
     "title": "Copa do Mundo 2018 (Rússia)",
     "stars": [
-      {"name": "Kirara Hoshi", "nationality": "Japan", "age": 16, "position": "CM", "overall": 47, "potential": 99, "club": "Secret FC"},
       {"name": "Kylian Mbappé", "nationality": "France", "age": 19, "position": "ATA", "overall": 87, "potential": 98, "club": "PSG"},
       {"name": "N'Golo Kanté", "nationality": "France", "age": 27, "position": "VOL", "overall": 89, "potential": 91, "club": "Chelsea"},
       {"name": "Luka Modrić", "nationality": "Croatia", "age": 32, "position": "CM", "overall": 92, "potential": 92, "club": "Real Madrid"},

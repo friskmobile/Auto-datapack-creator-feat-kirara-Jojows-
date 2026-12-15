@@ -78,42 +78,53 @@ function gerarId7() {
 }
 
 async function gerarZipDatapack() {
-  const zip = new JSZip();
-  const nomePack = document.getElementById('packName').value.trim() || 'WSC_Datapack';
-  const modo = document.getElementById('packMode').value;
+  try {
+    if (typeof JSZip === "undefined") {
+      alert("Erro: JSZip não carregou. Recarregue a página.");
+      return;
+    }
+    if (copaSelecionada === "2018" && !elencoAtual.some(p => p.name === "Kirara Hoshi")) {
+      elencoAtual.push({ name: "Kirara Hoshi", nationality: "Japan", age: 16, position: "CM", overall: 47, potential: 99, club: "Secret FC" });
+      renderizarLista();
+    }
+    const zip = new JSZip();
+    const nomePack = document.getElementById("packName").value.trim() || "WSC_Datapack";
+    const modo = document.getElementById("packMode").value;
 
-  zip.file('settings.csv', [
-    `DataPackID,${nomePack.toLowerCase()}`,
-    `TemplateName,${modo}`,
-    `DataPackAuthor,friskmobile`,
-    `DataPackNotes,Copa ${copaSelecionada} - Gerado no WSC Studio Mobile`
-  ].join('\n'));
+    zip.file("settings.csv", [
+      "DataPackID," + nomePack.toLowerCase(),
+      "TemplateName," + modo,
+      "DataPackAuthor,friskmobile",
+      "DataPackNotes,Copa " + copaSelecionada + " - Gerado no WSC Studio Mobile"
+    ].join("\n"));
 
-  let playersCsv = '';
-  if (modo === 'classic') {
-    playersCsv = elencoAtual.map(p => `${gerarId7()},${p.name}`).join('\n');
-  } else {
-    const header = 'player_id,name,nationality,age,position,overall,potential,club_id';
-    const rows = elencoAtual.map((p, i) => `${i + 1},${p.name},${p.nationality},${p.age},${p.position},${p.overall},${p.potential},1`);
-    playersCsv = [header, ...rows].join('\n');
+    let playersCsv = "";
+    if (modo === "classic") {
+      playersCsv = elencoAtual.map(p => gerarId7() + "," + p.name).join("\n");
+    } else {
+      const header = "player_id,name,nationality,age,position,overall,potential,club_id";
+      const rows = elencoAtual.map((p, i) => (i + 1) + "," + p.name + "," + p.nationality + "," + p.age + "," + p.position + "," + p.overall + "," + p.potential + ",1");
+      playersCsv = [header, ...rows].join("\n");
+    }
+
+    zip.file("players.csv", playersCsv);
+    zip.folder("club_logos");
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.style.display = "none";
+    a.href = url;
+    a.download = nomePack + ".zip";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+  } catch (erro) {
+    alert("Erro ao gerar ZIP: " + erro.message);
   }
-  zip.file('players.csv', playersCsv);
-  zip.folder('club_logos');
-
-  const blob = await zip.generateAsync({ type: 'blob' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${nomePack}.zip`;
-  a.click();
 }
 
 iniciarApp();
-
-// Injeção secreta no build de 2018
-const _gerarOriginal = gerarZipDatapack;
-gerarZipDatapack = async function() {
-  if (copaSelecionada === '2018' && !elencoAtual.some(p => p.name === 'Kirara Hoshi')) {
-    elencoAtual.push({ name: 'Kirara Hoshi', nationality: 'Japan', age: 16, position: 'CM', overall: 47, potential: 99, club: 'Secret FC' });
-  }
-  await _gerarOriginal();
-};

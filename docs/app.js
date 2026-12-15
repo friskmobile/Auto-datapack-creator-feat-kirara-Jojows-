@@ -1,4 +1,23 @@
-class JSZip{constructor(){this.f=[]}file(n,c){this.f.push({n,d:new TextEncoder().encode(c)})}folder(n){this.f.push({n:n+"/",d:new Uint8Array(0)})}async generateAsync(){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const crc=b=>{let c=-1;for(let i=0;i<b.length;i++){c^=b[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}return(c^-1)>>>0};for(const x of this.f){const fn=enc.encode(x.n),cs=crc(x.d),lh=new Uint8Array(30+fn.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,1);lv.setUint16(4,20,1);lv.setUint32(14,cs,1);lv.setUint32(18,x.d.length,1);lv.setUint32(22,x.d.length,1);lv.setUint16(26,fn.length,1);lh.set(fn,30);parts.push(lh,x.d);const ch=new Uint8Array(46+fn.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,1);cv.setUint16(4,20,1);cv.setUint16(6,20,1);cv.setUint32(16,cs,1);cv.setUint32(20,x.d.length,1);cv.setUint32(24,x.d.length,1);cv.setUint16(28,fn.length,1);cv.setUint32(42,off,1);ch.set(fn,46);cd.push(ch);off+=lh.length+x.d.length}const csz=cd.reduce((a,b)=>a+b.length,0),eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);ev.setUint32(0,0x06054b50,1);ev.setUint16(8,this.f.length,1);ev.setUint16(10,this.f.length,1);ev.setUint32(12,csz,1);ev.setUint32(16,off,1);return new Blob([...parts,...cd,eocd],{type:"application/zip"})}}
+window.JSZip = class {
+  constructor(){ this.f = []; }
+  file(n, c){ this.f.push({ n, d: new TextEncoder().encode(c) }); }
+  folder(n){ this.f.push({ n: n.endsWith("/") ? n : n + "/", d: new Uint8Array(0) }); }
+  async generateAsync(){
+    const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+    const crc = b => { let c = -1; for(let i=0;i<b.length;i++){ c^=b[i]; for(let k=0;k<8;k++) c=(c>>>1)^(0xEDB88320&-(c&1)); } return (c^-1)>>>0; };
+    for(const x of this.f){
+      const fn = enc.encode(x.n), cs = crc(x.d), lh = new Uint8Array(30 + fn.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0,0x04034b50,1); lv.setUint16(4,20,1); lv.setUint32(14,cs,1); lv.setUint32(18,x.d.length,1); lv.setUint32(22,x.d.length,1); lv.setUint16(26,fn.length,1); lh.set(fn,30);
+      parts.push(lh, x.d);
+      const ch = new Uint8Array(46 + fn.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0,0x02014b50,1); cv.setUint16(4,20,1); cv.setUint16(6,20,1); cv.setUint32(16,cs,1); cv.setUint32(20,x.d.length,1); cv.setUint32(24,x.d.length,1); cv.setUint16(28,fn.length,1); cv.setUint32(42,off,1); ch.set(fn,46);
+      cd.push(ch); off += lh.length + x.d.length;
+    }
+    const csz = cd.reduce((a,b)=>a+b.length,0), eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0,0x06054b50,1); ev.setUint16(8,this.f.length,1); ev.setUint16(10,this.f.length,1); ev.setUint32(12,csz,1); ev.setUint32(16,off,1);
+    return new Blob([...parts, ...cd, eocd], { type: "application/zip" });
+  }
+};
 let dbCopas = {};
 let elencoAtual = [];
 let copaSelecionada = '2018';

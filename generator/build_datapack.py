@@ -1,17 +1,15 @@
 import csv
 import json
 import os
-import random
 import shutil
 import zipfile
+from names_db import gerar_id_alfanumerico, gerar_atributos_realistas
+from logo_gen import gerar_escudos_webp
 from validator import validar_csv
 
 CONFIG_PATH = "config.json"
 OUTPUT_DIR = "output"
 BUILD_DIR = "build_temp"
-
-NOMES_BASE = ["Silva", "Santos", "Oliveira", "Souza", "Rodrigues", "Ferreira", "Alves", "Pereira", "Lima", "Gomes", "Costa", "Ribeiro", "Martins", "Carvalho", "Almeida"]
-PRENOMES_BASE = ["Lucas", "Gabriel", "Matheus", "Pedro", "Guilherme", "Gustavo", "Rafael", "Felipe", "Bruno", "Eduardo", "Thiago", "Leonardo", "Vinicius", "Caio", "Henrique"]
 
 def carregar_config():
     with open(CONFIG_PATH, mode="r", encoding="utf-8") as f:
@@ -25,31 +23,47 @@ def limpar_e_preparar():
     os.makedirs(os.path.join(BUILD_DIR, "competition_logos"), exist_ok=True)
     os.makedirs(os.path.join(BUILD_DIR, "trophy_images"), exist_ok=True)
 
-def gerar_jogadores(cfg):
-    regras = cfg["generation_rules"]
-    schema = cfg["schema_mapping"]
-    caminho_csv = os.path.join(BUILD_DIR, schema["players_file"])
-
-    total = regras["total_players"]
-    min_ovr = regras["min_overall"]
-    max_ovr = regras["max_overall"]
-    min_age = regras["min_age"]
-    max_age = regras["max_age"]
-    nac = regras["default_nationality"]
-
-    with open(caminho_csv, mode="w", newline="", encoding="utf-8") as f:
+def gerar_settings(cfg):
+    with open(os.path.join(BUILD_DIR, "settings.csv"), mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(schema["columns"])
+        writer.writerow(["DataPackID", cfg["datapack_name"].lower()])
+        writer.writerow(["TemplateName", cfg["mode"]])
+        writer.writerow(["DataPackAuthor", cfg["author"]])
+        writer.writerow(["DataPackNotes", f"Gerado automaticamente - Modo {cfg['mode']}"])
 
-        for pid in range(1, total + 1):
-            nome = f"{random.choice(PRENOMES_BASE)} {random.choice(NOMES_BASE)}"
-            idade = random.randint(min_age, max_age)
-            ovr = random.randint(min_ovr, max_ovr)
-            pot = min(99, ovr + random.randint(0, max(1, (30 - idade) // 2)))
-            club_id = (pid % 200) + 1
-            writer.writerow([pid, nome, nac, idade, ovr, pot, club_id])
+def gerar_pacote(cfg):
+    regras = cfg["generation_rules"]
+    total = regras["total_players"]
+    total_clubes = regras["total_clubs"]
+    nacs = regras["nationalities"]
+    modo = cfg["mode"]
 
-    return caminho_csv, schema["columns"]
+    gerar_settings(cfg)
+
+    if modo == "classic":
+        caminho_csv = os.path.join(BUILD_DIR, "players.csv")
+        ids_usados = set()
+        with open(caminho_csv, mode="w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            for _ in range(total):
+                pid = gerar_id_alfanumerico(ids_usados)
+                nome, _, _, _, _, _ = gerar_atributos_realistas(nacs)
+                writer.writerow([pid, nome])
+        print(f"[CLASSIC OK] {total} jogadores gerados no formato oficial de 2 colunas.")
+    else:
+        schema = cfg["schema_2026_15"]
+        caminho_csv = os.path.join(BUILD_DIR, schema["players_file"])
+        with open(caminho_csv, mode="w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(schema["columns"])
+            for pid in range(1, total + 1):
+                nome, nac, idade, pos, ovr, pot = gerar_atributos_realistas(nacs)
+                club_id = (pid % total_clubes) + 1
+                writer.writerow([pid, nome, nac, idade, pos, ovr, pot, club_id])
+        validar_csv(caminho_csv, schema["columns"])
+
+    if regras.get("generate_webp_logos", False):
+        gerar_escudos_webp(os.path.join(BUILD_DIR, "club_logos"), total_clubes)
 
 def empacotar_zip(nome_base):
     caminho_zip = os.path.join(OUTPUT_DIR, f"{nome_base}.zip")
@@ -59,11 +73,10 @@ def empacotar_zip(nome_base):
                 completo = os.path.join(raiz, arquivo)
                 relativo = os.path.relpath(completo, BUILD_DIR)
                 zf.write(completo, relativo)
-    print(f"[BUILD OK] Pacote final salvo em: {caminho_zip}")
+    print(f"[BUILD OK] Pacote final pronto: {caminho_zip}")
 
 if __name__ == "__main__":
     cfg = carregar_config()
     limpar_e_preparar()
-    csv_gerado, colunas = gerar_jogadores(cfg)
-    validar_csv(csv_gerado, colunas)
+    gerar_pacote(cfg)
     empacotar_zip(cfg["datapack_name"])

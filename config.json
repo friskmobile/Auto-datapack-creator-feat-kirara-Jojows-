@@ -1,17 +1,22 @@
 {
-  "datapack_name": "WSC_Auto_Datapack_2026_15",
-  "target_version": "2026.15",
+  "datapack_name": "WSC_Auto_Datapack_Pro",
+  "mode": "2026_15",
+  "author": "friskmobile",
   "base_year": 2026,
   "generation_rules": {
     "total_players": 10000,
-    "min_overall": 55,
-    "max_overall": 94,
-    "min_age": 16,
-    "max_age": 38,
-    "default_nationality": "Brazil"
+    "total_clubs": 200,
+    "generate_webp_logos": true,
+    "nationalities": ["Brazil", "Argentina", "England", "Spain", "France", "Germany", "Italy", "Portugal", "Japan", "Netherlands"],
+    "overall_distribution": {
+      "wonderkids_weight": 15,
+      "starters_weight": 55,
+      "wonder_star_weight": 10,
+      "bench_weight": 20
+    }
   },
-  "schema_mapping": {
+  "schema_2026_15": {
     "players_file": "players.csv",
-    "columns": ["player_id", "name", "nationality", "age", "overall", "potential", "club_id"]
+    "columns": ["player_id", "name", "nationality", "age", "position", "overall", "potential", "club_id"]
   }
 }

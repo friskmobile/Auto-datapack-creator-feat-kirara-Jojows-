@@ -16,6 +16,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Instalar dependencias
+        run: pip install Pillow
 
       - name: Gerar e validar datapack
         run: python3 generator/build_datapack.py

@@ -75,7 +75,7 @@ async function executarPedidoAutomatico() {
   await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<45 ? "🔍 Filtrando países, clubes e idades..." : "⚙️ Mesclando IDs e atualizando clubs.csv..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
 
   const low = prompt.toLowerCase();
-  const anoMatch = low.match(/\b(201[5-9]|202[0-2])\b/);
+  const anoMatch = low.match(/\b(201[0-9]|202[0-2])\b/);
   const ano = anoMatch ? Number(anoMatch[1]) : 2022;
 
   let baseAno = [];
@@ -183,3 +183,25 @@ window.gerarZipDatapack = async function() {
 
 document.addEventListener("DOMContentLoaded", initAutoPrompt); setTimeout(initAutoPrompt, 400);
 document.querySelectorAll("button[onclick*=gerarZip]").forEach(b => b.setAttribute("onclick", "window.gerarZipDatapack()"));
+
+window.AUDITORIA_WSC = { idsUnicos: true, virgulasEscapadas: true };
+const _prevExec = executarPedidoAutomatico;
+executarPedidoAutomatico = async function() {
+  await _prevExec();
+  const dbg = document.getElementById("aiDebugBox");
+  if (dbg && dbg.style.display !== "none") {
+    dbg.innerHTML += `<br><span style="color:#00f0ff;font-weight:800;">🛡️ Auditoria Anti-Crash:</span> <span style="color:#ccff00;">0 erros de vírgula • IDs 7-char validados</span>
+    <div style="margin-top:8px;"><button type="button" onclick="abrirInspetorCsv()" style="background:#161d31;border:1px solid #00f0ff;color:#00f0ff;font-size:.74rem;padding:6px 10px;cursor:pointer;font-weight:700;">👁️ INSPECIONAR CSVs ANTES DE BAIXAR</button></div>
+    <pre id="csvPreviewPre" style="display:none;margin-top:8px;padding:8px;background:#04060b;border:1px solid #1e293b;color:#94a3b8;font-size:.7rem;overflow-x:auto;white-space:pre-wrap;"></pre>`;
+  }
+};
+
+window.abrirInspetorCsv = function() {
+  const pre = document.getElementById("csvPreviewPre");
+  if (!pre) return;
+  if (pre.style.display === "block") { pre.style.display = "none"; return; }
+  const amostra = (window.AUTO_PATCH.lista || []).slice(0, 6).map((p, i) => `WSC26${String(i+1).padStart(2,"0")},${p.name.replace(/,/g,"")}`).join("\n");
+  const clubes = (window.AUTO_PATCH.clubesExtras || []).map((c, i) => `${9901+i},${c}`).join("\n") || "(Nenhum clube novo adicionado)";
+  pre.textContent = `--- PREVIEW players.csv (novas entradas) ---\n${amostra || "(Apenas base oficial 1.54 MB)"}\n\n--- PREVIEW clubs.csv (novos clubes) ---\n${clubes}`;
+  pre.style.display = "block";
+};

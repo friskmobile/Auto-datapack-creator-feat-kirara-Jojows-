@@ -6,6 +6,14 @@ function initAutoPrompt() {
   const oldTitle = document.getElementById("copaTitulo");
   if (oldTitle && oldTitle.parentElement) oldTitle.parentElement.style.display = "none";
 
+  
+  const pName = document.getElementById("pName");
+  if (pName) { const sec = pName.closest("section, .card, .box"); if (sec) sec.style.display = "none"; }
+  const lista = document.getElementById("listaJogadores");
+  if (lista) lista.style.display = "none";
+  const cnt = document.getElementById("countPlayers");
+  if (cnt && cnt.parentElement) cnt.parentElement.style.display = "none";
+
   if (document.getElementById("autoBox")) return;
   const box = document.createElement("section");
   box.id = "autoBox";

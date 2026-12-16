@@ -1,4 +1,4 @@
-const CACHE = "wsc-studio-v2";
+const CACHE = "wsc-studio-v3";
 const ASSETS = ["./", "./index.html", "./auto_builder.js", "./studio_pro.js", "./ai_engine.js", "./remix_engine.js", "./card_studio.js", "./base/historico.js", "./base/players.csv", "./base/clubs.csv", "./base/coaches.csv", "./base/competitions.csv", "./base/stadiums.csv", "./base/unbundled_clubs.csv"];
 
 self.addEventListener("install", e => {

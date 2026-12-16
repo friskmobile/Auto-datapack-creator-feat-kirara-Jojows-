@@ -118,3 +118,4 @@ body {
   border-color: rgba(52, 211, 153, 0.25) !important;
   border-radius: 10px !important;
 }
+#autoBox button[onclick^="setPromptQuick"] { display: none !important; }

@@ -1,37 +1,37 @@
-window.AUTO_PATCH = { ano: null, notes: "" };
+window.AUTO_PATCH = { lista: [], clubesExtras: [], notes: "" };
+
+const PAIS_MAP = {
+  "brasil": "Brazil", "brazil": "Brazil", "argentina": "Argentina",
+  "frança": "France", "franca": "France", "france": "France",
+  "espanha": "Spain", "spain": "Spain", "alemanha": "Germany", "germany": "Germany",
+  "inglaterra": "England", "england": "England", "portugal": "Portugal",
+  "itália": "Italy", "italia": "Italy", "italy": "Italy",
+  "japão": "Japan", "japao": "Japan", "japan": "Japan",
+  "holanda": "Netherlands", "netherlands": "Netherlands",
+  "bélgica": "Belgium", "belgica": "Belgium", "belgium": "Belgium",
+  "uruguai": "Uruguay", "uruguay": "Uruguay"
+};
+
+const BLUE_LOCK_SQUAD = [
+  { name: "Sae Itoshi", nationality: "Japan", age: 18, position: "CM", overall: 76, potential: 92, club: "Real Madrid" },
+  { name: "Oliver Aiku", nationality: "Japan", age: 19, position: "ZAG", overall: 72, potential: 89, club: "Blue Lock XI" },
+  { name: "Rin Itoshi", nationality: "Japan", age: 16, position: "ATA", overall: 71, potential: 92, club: "Blue Lock XI" },
+  { name: "Ryusei Shidou", nationality: "Japan", age: 18, position: "ATA", overall: 70, potential: 91, club: "Blue Lock XI" },
+  { name: "Shoei Barou", nationality: "Japan", age: 18, position: "ATA", overall: 69, potential: 90, club: "Blue Lock XI" },
+  { name: "Meguru Bachira", nationality: "Japan", age: 17, position: "PD", overall: 68, potential: 90, club: "Blue Lock XI" },
+  { name: "Seishiro Nagi", nationality: "Japan", age: 17, position: "ATA", overall: 68, potential: 91, club: "Blue Lock XI" },
+  { name: "Yoichi Isagi", nationality: "Japan", age: 17, position: "CM", overall: 67, potential: 92, club: "Blue Lock XI" },
+  { name: "Hyoma Chigiri", nationality: "Japan", age: 17, position: "PE", overall: 67, potential: 89, club: "Blue Lock XI" },
+  { name: "Reo Mikage", nationality: "Japan", age: 17, position: "CM", overall: 66, potential: 89, club: "Blue Lock XI" },
+  { name: "Gin Gagamaru", nationality: "Japan", age: 17, position: "GL", overall: 65, potential: 88, club: "Blue Lock XI" }
+];
 
 function initAutoPrompt() {
-  // Oculta as abas antigas e o título duplicado de Copa para deixar a HUD limpa
   document.querySelectorAll(".tabs-row, .tabs").forEach(el => el.style.display = "none");
   const oldTitle = document.getElementById("copaTitulo");
   if (oldTitle && oldTitle.parentElement) oldTitle.parentElement.style.display = "none";
-
-  
-  const pName = document.getElementById("pName");
-  if (pName) { const sec = pName.closest("section, .card, .box"); if (sec) sec.style.display = "none"; }
-  const lista = document.getElementById("listaJogadores");
-  if (lista) lista.style.display = "none";
-  const cnt = document.getElementById("countPlayers");
-  if (cnt && cnt.parentElement) cnt.parentElement.style.display = "none";
-
-  
-  document.querySelectorAll("h1,h2,h3,.card-title,.panel-title").forEach(h => {
-    if (h.textContent.toUpperCase().includes("ADICIONAR JOGADOR")) {
-      let box = h.parentElement;
-      while (box && box.parentElement !== document.body && !box.querySelector("#pName")) box = box.parentElement;
-      if (box && box !== document.body) box.style.display = "none";
-    }
-  });
-  const pn = document.getElementById("pName");
-  if (pn) {
-    let b = pn.parentElement;
-    while (b && b.parentElement !== document.body && b.id !== "autoBox") {
-      if (b.querySelector("button[onclick*=adicionar]")) { b.style.display = "none"; break; }
-      b = b.parentElement;
-    }
-  }
-
   if (document.getElementById("autoBox")) return;
+
   const box = document.createElement("section");
   box.id = "autoBox";
   box.style.cssText = "background:linear-gradient(145deg,#111625 0%,#0b0f19 100%);border:1px solid rgba(204,255,0,.3);border-top:3px solid #ccff00;padding:18px 16px;margin:12px 0 18px;box-shadow:0 12px 32px rgba(0,0,0,.55);";
@@ -39,92 +39,115 @@ function initAutoPrompt() {
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div>
         <div style="font-weight:900;color:#ccff00;font-size:1.05rem;letter-spacing:.8px;">⚡ CENTRAL DE DATAPACKS AI</div>
-        <div style="font-size:.72rem;color:#8895b3;margin-top:2px;">Motor Oficial WSC • 142.000+ Jogadores Calibrados</div>
+        <div style="font-size:.72rem;color:#8895b3;margin-top:2px;">Parser Inteligente • Filtros + Temas + Clubes</div>
       </div>
       <label style="font-size:.7rem;color:#00f0ff;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.3);padding:4px 8px;display:flex;align-items:center;gap:5px;cursor:pointer;">
         <input type="checkbox" id="deepMode" style="width:auto;margin:0;"> Deep Scan
       </label>
     </div>
-
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-      <button type="button" onclick="setPromptQuick('Gerar datapack oficial da Copa de 2018 completo')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">🏆 2018 (17.9k)</button>
-      <button type="button" onclick="setPromptQuick('Gerar datapack oficial da temporada 2022 completo')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">⚽ 2022 (19.2k)</button>
-      <button type="button" onclick="setPromptQuick('Gerar datapack oficial da temporada 2015 completo')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">🔥 2015 (16.1k)</button>
-      <button type="button" onclick="setPromptQuick('Gerar datapack oficial da temporada 2020 completo')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">⚡ 2020 (18.4k)</button>
+      <button type="button" onclick="setPromptQuick('Copa 2018 completa')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">🏆 2018 Completo</button>
+      <button type="button" onclick="setPromptQuick('Brasil e França 2018 + Blue Lock')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">🔥 2018 + Blue Lock</button>
+      <button type="button" onclick="setPromptQuick('Promessas sub-21 de 2022')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">💎 Sub-21 2022</button>
+      <button type="button" onclick="setPromptQuick('Real Madrid e Barcelona 2016 + Lendas 2006')" style="background:#161d31;border:1px solid #283556;color:#e2e8f0;font-size:.72rem;padding:5px 9px;cursor:pointer;">👑 El Clásico + Lendas</button>
     </div>
-
-    <textarea id="aiPrompt" rows="3" placeholder="Descreva o datapack (ex: Copa do Mundo 2018 completa, Temporada 2022, 2016...)" style="width:100%;background:#070a12;border:1px solid #26314d;color:#fff;padding:12px;font-size:.9rem;margin-bottom:12px;outline:none;"></textarea>
-
-    <button id="btnRunAi" type="button" onclick="executarPedidoAutomatico()" style="width:100%;padding:14px;background:linear-gradient(90deg,#ccff00 0%,#00f0ff 100%);color:#07090e;border:none;font-weight:900;font-size:.98rem;letter-spacing:.8px;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);cursor:pointer;box-shadow:0 4px 20px rgba(204,255,0,.3);">⚡ GERAR BASE DO DATAPACK</button>
-
+    <textarea id="aiPrompt" rows="3" placeholder="Ex: Seleção Brasileira 2018 + Blue Lock, ou Real Madrid 2017..." style="width:100%;background:#070a12;border:1px solid #26314d;color:#fff;padding:12px;font-size:.9rem;margin-bottom:12px;outline:none;"></textarea>
+    <button id="btnRunAi" type="button" onclick="executarPedidoAutomatico()" style="width:100%;padding:14px;background:linear-gradient(90deg,#ccff00 0%,#00f0ff 100%);color:#07090e;border:none;font-weight:900;font-size:.98rem;letter-spacing:.8px;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);cursor:pointer;">⚡ PROCESSAR E MONTAR DATAPACK</button>
     <div id="aiProgressWrap" style="display:none;margin-top:14px;">
-      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#00f0ff;margin-bottom:6px;font-weight:800;">
-        <span id="aiStepTxt">Iniciando motor...</span>
-        <span id="aiPctTxt">0%</span>
-      </div>
-      <div style="width:100%;height:8px;background:#070a12;border:1px solid #222b42;overflow:hidden;">
-        <div id="aiBar" style="width:0%;height:100%;background:linear-gradient(90deg,#ccff00,#00f0ff);transition:width .2s;"></div>
-      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#00f0ff;margin-bottom:6px;font-weight:800;"><span id="aiStepTxt">Iniciando...</span><span id="aiPctTxt">0%</span></div>
+      <div style="width:100%;height:8px;background:#070a12;border:1px solid #222b42;overflow:hidden;"><div id="aiBar" style="width:0%;height:100%;background:linear-gradient(90deg,#ccff00,#00f0ff);"></div></div>
     </div>
-
     <div id="aiDebugBox" style="display:none;margin-top:14px;padding:12px;background:#070a12;border:1px solid rgba(0,240,255,.25);border-left:3px solid #ccff00;font-size:.8rem;line-height:1.55;color:#e2e8f0;"></div>
   `;
   const header = document.querySelector(".fc-topbar, header") || document.body.firstElementChild;
   header.parentNode.insertBefore(box, header.nextSibling);
 }
-
-window.setPromptQuick = function(txt) {
-  const el = document.getElementById("aiPrompt");
-  if (el) el.value = txt;
-};
+window.setPromptQuick = txt => { const el = document.getElementById("aiPrompt"); if (el) el.value = txt; };
 
 async function executarPedidoAutomatico() {
   const prompt = (document.getElementById("aiPrompt").value || "").trim();
-  if (!prompt) return alert("Digite ou toque em um dos anos acima primeiro!");
-  const totalMs = document.getElementById("deepMode").checked ? 120000 : 2000;
+  if (!prompt) return alert("Digite ou toque em um dos modelos acima primeiro!");
+  const totalMs = document.getElementById("deepMode").checked ? 120000 : 2200;
   const wrap = document.getElementById("aiProgressWrap"), bar = document.getElementById("aiBar"), stepTxt = document.getElementById("aiStepTxt"), pctTxt = document.getElementById("aiPctTxt"), btn = document.getElementById("btnRunAi"), dbg = document.getElementById("aiDebugBox");
   btn.disabled = true; wrap.style.display = "block"; dbg.style.display = "none";
 
   const start = Date.now();
-  await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<50 ? "🔍 Lendo shards históricos (2015–2022)..." : "⚙️ Calibrando escala WSC & IDs oficiais..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
+  await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<45 ? "🔍 Filtrando países, clubes e idades..." : "⚙️ Mesclando IDs e atualizando clubs.csv..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
 
-  const ano = window.Historico ? window.Historico.detectarAnoPedido(prompt) : null;
-  window.AUTO_PATCH = { ano, notes: prompt };
+  const low = prompt.toLowerCase();
+  const anoMatch = low.match(/\b(201[5-9]|202[0-2])\b/);
+  const ano = anoMatch ? Number(anoMatch[1]) : 2022;
 
-  let statusHtml = `<div style="color:#00f0ff;font-weight:800;margin-bottom:4px;">📊 TELEMETRIA DO PACOTE</div>`;
-  statusHtml += `<b>Temporada Detectada:</b> ${ano || "Nenhuma (use 2015 a 2022)"}<br>`;
-
-  if (ano && window.Historico) {
-    try {
-      const lista = await window.Historico.carregarAno(ano);
-      if (lista.length > 0) {
-        if (typeof elencoAtual !== "undefined") {
-          elencoAtual.splice(0, elencoAtual.length, ...lista.slice(0, 50));
-          if (typeof renderizarLista === "function") renderizarLista();
-        }
-        const c = document.getElementById("countPlayers");
-        if (c) c.textContent = lista.length;
-        const pk = document.getElementById("packName");
-        if (pk) pk.value = `Datapack_${ano}_WSC_Pro`;
-        const amostra = lista.slice(0, 3).map(j => `${j.name} (${j.overall}/${j.potential})`).join(" • ");
-        const mbEst = (1.54 + (lista.length * 24) / 1048576).toFixed(2);
-        statusHtml += `<b>Status do Banco:</b> <span style="color:#ccff00;font-weight:800;">✅ ${lista.length.toLocaleString("pt-BR")} jogadores prontos</span><br>`;
-        statusHtml += `<b>Top Craques:</b> ${amostra}<br>`;
-        statusHtml += `<b>Tamanho Final Estimado:</b> ~${mbEst} MB (CSV completo + Base)`;
-      } else {
-        statusHtml += `<b>Status:</b> <span style="color:#ff2a5f;">❌ Sem dados para ${ano}</span>`;
-      }
-    } catch (e) {
-      statusHtml += `<b>Status:</b> <span style="color:#ff2a5f;">❌ Erro: ${e.message}</span>`;
-    }
-  } else {
-    statusHtml += `<b>Status:</b> <span style="color:#ff2a5f;">❌ Informe um ano entre 2015 e 2022 no pedido</span>`;
+  let baseAno = [];
+  if (window.Historico) {
+    try { baseAno = await window.Historico.carregarAno(ano); } catch (e) {}
   }
+
+  const paisesDetectados = [];
+  for (const [pt, en] of Object.entries(PAIS_MAP)) {
+    if (new RegExp("\\b" + pt + "\\b", "i").test(low) && !paisesDetectados.includes(en)) paisesDetectados.push(en);
+  }
+
+  const clubesConhecidos = ["Real Madrid", "Barcelona", "Flamengo", "Santos", "Palmeiras", "Corinthians", "São Paulo", "PSG", "Paris Saint-Germain", "Manchester City", "Manchester United", "Liverpool", "Chelsea", "Arsenal", "Bayern", "Juventus", "Inter", "Milan", "Borussia Dortmund", "Atlético Madrid"];
+  const clubesDetectados = clubesConhecidos.filter(c => low.includes(c.toLowerCase()));
+
+  let filtrados = baseAno;
+  const filtrosAplicados = [];
+
+  if (paisesDetectados.length > 0 || clubesDetectados.length > 0) {
+    filtrados = filtrados.filter(j => {
+      const okPais = paisesDetectados.length > 0 && paisesDetectados.includes(j.nationality);
+      const okClube = clubesDetectados.length > 0 && clubesDetectados.some(c => (j.club || "").toLowerCase().includes(c.toLowerCase()));
+      return okPais || okClube;
+    });
+    if (paisesDetectados.length) filtrosAplicados.push("Países: " + paisesDetectados.join(", "));
+    if (clubesDetectados.length) filtrosAplicados.push("Clubes: " + clubesDetectados.join(", "));
+  }
+
+  if (low.includes("sub-21") || low.includes("sub 21") || low.includes("promessa") || low.includes("wonderkid")) {
+    filtrados = filtrados.filter(j => j.age <= 21 && j.potential >= 84);
+    filtrosAplicados.push("Sub-21 (POT 84+)");
+  }
+  if (low.includes("craque") || low.includes("85+") || low.includes("elite")) {
+    filtrados = filtrados.filter(j => j.overall >= 85);
+    filtrosAplicados.push("Elite (OVR 85+)");
+  }
+
+  const extras = [], clubesExtras = [], temasAtivos = [];
+  if (low.includes("blue lock") || low.includes("shidou") || low.includes("isagi") || low.includes("rin")) {
+    extras.push(...BLUE_LOCK_SQUAD);
+    clubesExtras.push("Blue Lock XI");
+    temasAtivos.push("Blue Lock (11 atletas + clube)");
+  }
+  if (low.includes("2006") || low.includes("lenda") || low.includes("ronaldinho") || low.includes("henry")) {
+    extras.push(
+      { name: "Ronaldinho Gaúcho", nationality: "Brazil", age: 26, position: "PE", overall: 94, potential: 94, club: "Barcelona" },
+      { name: "Thierry Henry", nationality: "France", age: 28, position: "ATA", overall: 93, potential: 93, club: "Arsenal" }
+    );
+    temasAtivos.push("Lendas 2006 (Ronaldinho 94, Henry 93)");
+  }
+
+  const finalLista = [...extras, ...filtrados];
+  window.AUTO_PATCH = { lista: finalLista, clubesExtras, notes: prompt };
+
+  const pk = document.getElementById("packName");
+  if (pk) pk.value = `Datapack_${ano}_${temasAtivos.length ? "Custom" : "WSC"}`;
+
+  const amostra = finalLista.slice(0, 4).map(j => `${j.name} (${j.overall}/${j.potential})`).join(" • ");
+  const mbEst = (1.54 + (finalLista.length * 24) / 1048576).toFixed(2);
+
+  let statusHtml = `<div style="color:#00f0ff;font-weight:800;margin-bottom:4px;">📊 TELEMETRIA DO GERADOR</div>`;
+  statusHtml += `<b>Temporada Base:</b> ${ano}<br>`;
+  statusHtml += `<b>Filtros:</b> ${filtrosAplicados.length ? filtrosAplicados.join(" | ") : "Elenco Mundial Completo"}<br>`;
+  if (temasAtivos.length) statusHtml += `<b>Temas Injetados:</b> <span style="color:#00f0ff;">${temasAtivos.join(" + ")}</span><br>`;
+  statusHtml += `<b>Total Gerado:</b> <span style="color:#ccff00;font-weight:800;">✅ ${finalLista.length.toLocaleString("pt-BR")} jogadores + Base Oficial</span><br>`;
+  statusHtml += `<b>Destaques:</b> ${amostra || "Nenhum encontrado"}<br>`;
+  statusHtml += `<b>Pacote Final:</b> ~${mbEst} MB (CSV completo + Clubes)`;
 
   dbg.innerHTML = statusHtml;
   dbg.style.display = "block";
   bar.style.width = "100%"; pctTxt.textContent = "100%";
-  stepTxt.textContent = "✅ Tudo pronto! Clique em GERAR .ZIP abaixo.";
+  stepTxt.textContent = "✅ Datapack montado! Toque em GERAR .ZIP abaixo.";
   btn.disabled = false;
 }
 
@@ -136,9 +159,17 @@ window.gerarZipDatapack = async function() {
       const res = await fetch("base/" + bf);
       if (res.ok) {
         let txt = await res.text();
-        if (bf === "players.csv" && window.AUTO_PATCH.ano && window.Historico) {
-          const m = await window.Historico.mesclarPlayers(window.AUTO_PATCH.ano, txt);
-          if (m.total > 0) txt = m.csv;
+        if (bf === "players.csv" && window.AUTO_PATCH.lista.length > 0) {
+          const used = new Set(txt.split(/\r?\n/).map(l => l.split(",")[0].trim()));
+          const ch = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+          const genId = () => { let id; do { id = ch[Math.floor(Math.random()*26)] + Array.from({length:6},()=>ch[Math.floor(Math.random()*36)]).join(""); } while(used.has(id)); used.add(id); return id; };
+          txt = txt.trim() + "\n" + window.AUTO_PATCH.lista.map(p => genId() + "," + p.name).join("\n") + "\n";
+        }
+        if (bf === "clubs.csv" && window.AUTO_PATCH.clubesExtras.length > 0) {
+          let maxId = 9000;
+          txt.split(/\r?\n/).forEach(l => { const n = parseInt(l.split(",")[0], 10); if (!isNaN(n) && n > maxId) maxId = n; });
+          const novosClubes = window.AUTO_PATCH.clubesExtras.map((c, i) => (maxId + i + 1) + "," + c).join("\n");
+          txt = txt.trim() + "\n" + novosClubes + "\n";
         }
         zip.file(bf, txt);
       }

@@ -1,8 +1,15 @@
 {
-  "name": "WSC Studio Mobile",
+  "name": "WSC Studio • EA FC 27 Edition",
   "short_name": "WSC Studio",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1320",
-  "theme_color": "#15803d"
+  "background_color": "#07090e",
+  "theme_color": "#ccff00",
+  "icons": [
+    {
+      "src": "base/club_logos/410.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
 }

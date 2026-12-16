@@ -204,3 +204,25 @@ window.gerarZipDatapack = async function() {
 document.addEventListener("DOMContentLoaded", initStudioProUI);
 setTimeout(initStudioProUI, 600);
 document.querySelectorAll("button[onclick*=gerarZip]").forEach(b => b.setAttribute("onclick", "window.gerarZipDatapack()"));
+
+// Opção para incluir todos os escudos oficiais da base no .ZIP final
+window.incluirTodosEscudosBase = async function(zip) {
+  try {
+    const r = await fetch("base/logos_index.json");
+    if (!r.ok) return;
+    const lista = await r.json();
+    // Baixa em lotes de 50 para não travar a rede do celular
+    for (let i = 0; i < lista.length; i += 50) {
+      const lote = lista.slice(i, i + 50);
+      await Promise.all(lote.map(async fn => {
+        const id = fn.replace(".png", "");
+        if (window.STUDIO_EXT.logos[id]) return; // mantém o escudo customizado se o usuário subiu um
+        const imgRes = await fetch("base/club_logos/" + fn);
+        if (imgRes.ok) {
+          const buf = new Uint8Array(await imgRes.arrayBuffer());
+          zip.file("club_logos/" + fn, buf);
+        }
+      }));
+    }
+  } catch (e) {}
+};

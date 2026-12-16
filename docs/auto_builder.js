@@ -14,6 +14,23 @@ function initAutoPrompt() {
   const cnt = document.getElementById("countPlayers");
   if (cnt && cnt.parentElement) cnt.parentElement.style.display = "none";
 
+  
+  document.querySelectorAll("h1,h2,h3,.card-title,.panel-title").forEach(h => {
+    if (h.textContent.toUpperCase().includes("ADICIONAR JOGADOR")) {
+      let box = h.parentElement;
+      while (box && box.parentElement !== document.body && !box.querySelector("#pName")) box = box.parentElement;
+      if (box && box !== document.body) box.style.display = "none";
+    }
+  });
+  const pn = document.getElementById("pName");
+  if (pn) {
+    let b = pn.parentElement;
+    while (b && b.parentElement !== document.body && b.id !== "autoBox") {
+      if (b.querySelector("button[onclick*=adicionar]")) { b.style.display = "none"; break; }
+      b = b.parentElement;
+    }
+  }
+
   if (document.getElementById("autoBox")) return;
   const box = document.createElement("section");
   box.id = "autoBox";

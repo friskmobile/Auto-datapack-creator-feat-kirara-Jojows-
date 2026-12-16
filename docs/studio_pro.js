@@ -229,3 +229,29 @@ window.incluirTodosEscudosBase = async function(zip) {
     }
   } catch (e) {}
 };
+
+// Substitui o download de 4.689 requests pelo bundle único ultra-rápido
+window.incluirTodosEscudosBase = async function(zip) {
+  try {
+    const r = await fetch("base/logos_bundle.zip");
+    if (!r.ok) return;
+    const buf = await r.arrayBuffer();
+    const OrigZip = window.JSZip;
+    if (!window._RealJSZip) {
+      await new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = "https://" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/jszip/3.10.1/jszip.min.js";
+        s.onload = () => { window._RealJSZip = window.JSZip; window.JSZip = OrigZip; res(); };
+        s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+    const bundle = await window._RealJSZip.loadAsync(buf);
+    for (const [fn, entry] of Object.entries(bundle.files)) {
+      if (entry.dir) continue;
+      const id = fn.replace(/\.png$/i, "");
+      if (window.STUDIO_EXT.logos[id]) continue;
+      zip.file("club_logos/" + fn, await entry.async("uint8array"));
+    }
+  } catch (e) {}
+};

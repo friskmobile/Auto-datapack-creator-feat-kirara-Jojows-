@@ -192,6 +192,8 @@ window.gerarZipDatapack = async function() {
 
     zip.file("settings.csv", ["DataPackID,"+nomePack.toLowerCase(), "TemplateName,default", "DataPackAuthor,friskmobile", "DataPackNotes,"+(window.AUTO_PATCH?.notes || "WSC Studio v2.0 Pro")].join("\n"));
     zip.folder("club_logos");
+    zip.folder("competition_logos");
+    for (const [lid, b] of Object.entries(window.COMP_LOGOS || {})) zip.file("competition_logos/" + lid + ".png", b);
     if (typeof window.incluirTodosEscudosBase === "function") await window.incluirTodosEscudosBase(zip);
     for (const [cid, pngBytes] of Object.entries(window.STUDIO_EXT.logos)) {
       zip.file("club_logos/" + cid + ".png", pngBytes);

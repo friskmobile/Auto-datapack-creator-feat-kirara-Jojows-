@@ -25,7 +25,7 @@ async function callWorker(pedido, modo = "auto") {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ pedido, modo })
   });
-  if (!r.ok) throw new Error("Worker HTTP " + r.status);
+  if (!r.ok) { const t = await r.text(); throw new Error("Worker " + r.status + ": " + t.slice(0,80)); }
   return await r.json();
 }
 

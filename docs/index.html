@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WSC Studio Mobile</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=25" />
+  <link rel="stylesheet" href="style.css?v=27" />
   <style>
 :root{--bg:#07090e;--panel:#10141f;--lime:#ccff00;--cyan:#00f0ff;--txt:#f4f7ff;--mut:#8895b3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
 .btn-del{background:rgba(255,42,95,.15);border:1px solid #ff2a5f;color:#ff2a5f;width:32px;height:32px;font-weight:800}
 </style>
 <style>div:has(#pName),section:has(#pName),div:has(button[onclick*='adicionar']){display:none!important;}</style>
-  <link rel="stylesheet" href="fc27_theme.css?v=25">
+  <link rel="stylesheet" href="fc27_theme.css?v=27">
 </head>
 <body>
   <header>
@@ -106,18 +106,18 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
   <div class="bottom-bar">
     <button class="btn-build" onclick="gerarZipDatapack()">⚡ Gerar .ZIP do Datapack</button>
   </div>
-  <script src="app.js?v=25"></script>
-  <script src="auto_builder.js?v=25"></script>
+  <script src="app.js?v=27"></script>
+  <script src="auto_builder.js?v=27"></script>
   
-  <script src="studio_pro.js?v=25"></script>
-  <script src="remix_engine.js?v=25"></script>
-  <script src="card_studio.js?v=25"></script>
-  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=25");</script>
+  <script src="studio_pro.js?v=27"></script>
+  <script src="remix_engine.js?v=27"></script>
+  <script src="card_studio.js?v=27"></script>
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=27");</script>
 <div style="text-align:center;margin:18px 0 30px;font-size:.72rem;color:#6ee7b7;opacity:.75;">
   WSC Studio • Patch 2026.14 • <a href="#" onclick="caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload(true));return false;" style="color:#ccff00;text-decoration:underline;">Forçar Atualização</a>
 </div>
 
-<script src="jszip.min.js?v=26"></script>
+<script src="jszip.min.js?v=27"></script>
 <script>
 window.gerarZipMestre = async function() {
   const btn = document.querySelector("button[onclick*=gerarZip], #btnDownloadZip");

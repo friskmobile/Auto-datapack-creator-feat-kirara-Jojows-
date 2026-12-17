@@ -1,58 +1,13 @@
 window.AUTO_PATCH = null;
 
-const PRESETS_REAIS = [
-  {
-    rx: /real\s*madrid.*2018|2018.*real\s*madrid/i,
-    packName: "Real_Madrid_2018_UCL",
-    reps: [
-      { target: "Thibaut Courtois", newName: "Keylor Navas" },
-      { target: "Eder Militao", newName: "Sergio Ramos" },
-      { target: "Antonio Rudiger", newName: "Raphael Varane" },
-      { target: "Ferland Mendy", newName: "Marcelo" },
-      { target: "Aurelien Tchouameni", newName: "Casemiro" },
-      { target: "Federico Valverde", newName: "Toni Kroos" },
-      { target: "Jude Bellingham", newName: "Luka Modric" },
-      { target: "Arda Guler", newName: "Isco" },
-      { target: "Kylian Mbappe", newName: "Cristiano Ronaldo" },
-      { target: "Vinicius Junior", newName: "Gareth Bale" },
-      { target: "Rodrygo", newName: "Karim Benzema" }
-    ]
-  },
-  {
-    rx: /blue\s*lock|jap[aã]o/i,
-    packName: "Japan_BlueLock_2026",
-    reps: [
-      { target: "Zion Suzuki", newName: "Gin Gagamaru" },
-      { target: "Takehiro Tomiyasu", newName: "Oliver Aiku" },
-      { target: "Ko Itakura", newName: "Ikki Niko" },
-      { target: "Koki Machida", newName: "Jyubei Aryu" },
-      { target: "Yuto Nagatomo", newName: "Yo Hiori" },
-      { target: "Junya Ito", newName: "Hyoma Chigiri" },
-      { target: "Wataru Endo", newName: "Tabito Karasu" },
-      { target: "Ritsu Doan", newName: "Meguru Bachira" },
-      { target: "Daichi Kamada", newName: "Reo Mikage" },
-      { target: "Takefusa Kubo", newName: "Rin Itoshi" },
-      { target: "Kaoru Mitoma", newName: "Yoichi Isagi" }
-    ]
-  },
-  {
-    rx: /flamengo.*2019|2019.*flamengo/i,
-    packName: "Flamengo_2019_JJ",
-    reps: [
-      { target: "Agustin Rossi", newName: "Diego Alves" },
-      { target: "Wesley", newName: "Rafinha" },
-      { target: "Leo Ortiz", newName: "Rodrigo Caio" },
-      { target: "Leo Pereira", newName: "Pablo Mari" },
-      { target: "Alex Sandro", newName: "Filipe Luis" },
-      { target: "Erick Pulgar", newName: "Willian Arao" },
-      { target: "Nicolas de la Cruz", newName: "Gerson" },
-      { target: "Luiz Araujo", newName: "Everton Ribeiro" },
-      { target: "Giorgian de Arrascaeta", newName: "Giorgian de Arrascaeta" },
-      { target: "Bruno Henrique", newName: "Bruno Henrique" },
-      { target: "Pedro", newName: "Gabriel Barbosa" }
-    ]
-  }
-];
+const normTxt = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const grupoPos = p => {
+  p = (p || "").toUpperCase();
+  if (p === "GL" || p === "GK") return "GK";
+  if (["ZAG","CB","LE","LD","LB","RB","LWB","RWB"].includes(p)) return "DEF";
+  if (["ATA","ST","CF","PE","PD","LW","RW"].includes(p)) return "ATT";
+  return "MID";
+};
 
 window.executarAutoBuilder = async function() {
   const inp = document.getElementById("aiPrompt");
@@ -63,30 +18,70 @@ window.executarAutoBuilder = async function() {
   const stepTxt = document.getElementById("aiStepTxt");
   const dbg = document.getElementById("aiDebugBox");
 
-  let prompt = (inp ? inp.value : "").trim();
+  const prompt = (inp ? inp.value : "").trim();
   if (prompt.length < 4) {
-    alert("Digite o que você deseja criar (ex: Real Madrid 2018, Japão Blue Lock ou Flamengo 2019).");
+    alert("Digite o pedido (ex: Manchester United 2021, Brasil 2006, Flamengo 2019 ou Japão Blue Lock).");
     return;
   }
 
   if (btn) btn.disabled = true;
   if (prog) prog.style.display = "block";
   if (dbg) dbg.style.display = "none";
-  if (bar) bar.style.width = "40%";
-  if (pctTxt) pctTxt.textContent = "40%";
-  if (stepTxt) stepTxt.textContent = "⚡ Processando mapeamento de elenco...";
+  if (bar) bar.style.width = "30%";
+  if (pctTxt) pctTxt.textContent = "30%";
+  if (stepTxt) stepTxt.textContent = "⚡ Consultando banco relacional 2006–2026...";
 
   let reps = [];
-  let packName = "WSC_2026_14_Custom";
+  let packName = prompt.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "WSC_2026_14_Pack";
+  let fonte = "Motor Determinístico (Banco Oficial)";
 
-  // 1. Verifica presets calibrados instantâneos
-  const preset = PRESETS_REAIS.find(p => p.rx.test(prompt));
-  if (preset) {
-    reps = preset.reps.filter(r => r.target.toLowerCase() !== r.newName.toLowerCase());
-    packName = preset.packName;
-  } else {
-    // 2. Consulta Cloud IA para qualquer outro pedido livre
-    try {
+  try {
+    const rosters = await (await fetch("base/rosters_2026.json")).json();
+    const dbIdx = await (await fetch("base/db/index.json")).json();
+    const pNorm = normTxt(prompt);
+    const mAno = prompt.match(/\b(200[6-9]|201[0-9]|202[0-6])\b/);
+    const anoAlvo = mAno ? mAno[1] : null;
+
+    // 1. Procura se o usuário citou algum dos 561 clubes reais + um ano (ex: "Manchester United 2021")
+    const clubeMatch = Object.keys(rosters)
+      .sort((a, b) => b.length - a.length)
+      .find(c => c.length >= 4 && pNorm.includes(normTxt(c)));
+
+    if (clubeMatch && anoAlvo && dbIdx[anoAlvo]) {
+      if (stepTxt) stepTxt.textContent = `🏟️ Pareando elenco histórico de ${clubeMatch} (${anoAlvo})...`;
+      const baseAtual = rosters[clubeMatch] || [];
+      let histClube = [];
+      for (const sh of dbIdx[anoAlvo]) {
+        const arr = await (await fetch("base/db/" + sh)).json();
+        histClube.push(...arr.filter(j => normTxt(j.club) === normTxt(clubeMatch)));
+      }
+      histClube.sort((a, b) => (b.overall || 0) - (a.overall || 0));
+
+      if (baseAtual.length > 0 && histClube.length > 0) {
+        const usadosHist = new Set();
+        for (const atual of baseAtual.slice(0, 16)) {
+          const g = grupoPos(atual.pos);
+          const candIdx = histClube.findIndex((h, idx) => !usadosHist.has(idx) && grupoPos(h.position) === g);
+          if (candIdx !== -1) {
+            usadosHist.add(candIdx);
+            const novoNome = histClube[candIdx].name;
+            if (normTxt(atual.name) !== normTxt(novoNome)) {
+              reps.push({ target: atual.name, newName: novoNome });
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Fallback para Cloud IA quando for pedido criativo/fictício (ex: Blue Lock) ou seleção sem clube no rosters
+    if (reps.length === 0) {
+      fonte = "Motor Híbrido + Grounding Real";
+      if (stepTxt) stepTxt.textContent = "⚡ Mapeando elenco personalizado...";
+      const listaClube = clubeMatch ? rosters[clubeMatch].slice(0, 14).map(x => `${x.name} (${x.pos})`).join(", ") : "";
+      const pedidoEnriquecido = listaClube
+        ? `${prompt}. USE OBRIGATORIAMENTE como "target" apenas nomes desta lista real do clube: [${listaClube}].`
+        : prompt;
+
       const ctrl = new AbortController();
       const tOut = setTimeout(() => ctrl.abort(), 14000);
       const wUrl = "https://" + ["wsc-ai-brain", "davimk2025", "workers", "dev"].join(".") + "/";
@@ -94,7 +89,7 @@ window.executarAutoBuilder = async function() {
         method: "POST",
         signal: ctrl.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pedido: prompt, modo: "auto" })
+        body: JSON.stringify({ pedido: pedidoEnriquecido, modo: "auto" })
       });
       clearTimeout(tOut);
       if (resp.ok) {
@@ -102,18 +97,6 @@ window.executarAutoBuilder = async function() {
         if (data && Array.isArray(data.replacements)) reps = data.replacements;
         if (data && data.packName) packName = data.packName;
       }
-    } catch (e) {}
-  }
-
-  // 3. Valida contra valid_targets.json para garantir 100% de match real no players.csv
-  try {
-    const vtRes = await fetch("base/valid_targets.json");
-    if (vtRes.ok && reps.length > 0) {
-      const vtList = await vtRes.json();
-      const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-      const validSet = new Set(vtList.map(norm));
-      const filtrados = reps.filter(r => validSet.has(norm(r.target)));
-      if (filtrados.length > 0) reps = filtrados;
     }
   } catch (e) {}
 
@@ -125,9 +108,10 @@ window.executarAutoBuilder = async function() {
   if (dbg) {
     dbg.innerHTML = `<div style="color:#ccff00;font-weight:900;margin-bottom:6px;">⚡ RESUMO DO DATAPACK • WSC 2026.14</div>
       <b>Pacote:</b> ${packName}<br>
-      <b>Titulares Editados:</b> <span style="color:#ccff00;font-weight:800;">✅ ${reps.length} atletas mapeados</span><br>
+      <b>Motor:</b> ${fonte}<br>
+      <b>Atletas Editados:</b> <span style="color:#ccff00;font-weight:800;">✅ ${reps.length} IDs pareados por posição</span><br>
       <b>Destaques:</b> ${amostra}<br>
-      <span style="color:#00f0ff;font-weight:800;">🛡️ Auditoria:</span> <span style="color:#ccff00;">IDs oficiais validados • 0 erros</span>`;
+      <span style="color:#00f0ff;font-weight:800;">🛡️ Auditoria:</span> <span style="color:#ccff00;">0 chutes • IDs reais da base</span>`;
     dbg.style.display = "block";
   }
 

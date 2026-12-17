@@ -69,7 +69,7 @@ async function executarPedidoAutomatico() {
   await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<45 ? "🔍 Filtrando países, clubes e idades..." : "⚙️ Mesclando IDs e atualizando clubs.csv..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
 
   const low = prompt.toLowerCase();
-  const anoMatch = low.match(/\b(201[0-9]|202[0-2])\b/);
+  const anoMatch = low.match(/\b(200[6-9]|201[0-9]|202[0-6])\b/);
   const ano = anoMatch ? Number(anoMatch[1]) : 2022;
 
   let baseAno = [];

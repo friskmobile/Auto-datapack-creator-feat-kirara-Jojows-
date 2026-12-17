@@ -195,6 +195,7 @@ window.gerarZipDatapack = async function() {
     zip.folder("competition_logos");
     for (const [lid, b] of Object.entries(window.COMP_LOGOS || {})) zip.file("competition_logos/" + lid + ".png", b);
     if (typeof window.incluirTodosEscudosBase === "function") await window.incluirTodosEscudosBase(zip);
+    if (typeof window.incluirExtrasPro === "function") await window.incluirExtrasPro(zip);
     for (const [cid, pngBytes] of Object.entries(window.STUDIO_EXT.logos)) {
       zip.file("club_logos/" + cid + ".png", pngBytes);
     }
@@ -252,6 +253,18 @@ window.incluirTodosEscudosBase = async function(zip) {
       const id = fn.replace(/\.png$/i, "");
       if (window.STUDIO_EXT.logos[id]) continue;
       zip.file("club_logos/" + fn, await entry.async("uint8array"));
+    }
+  } catch (e) {}
+};
+
+window.incluirExtrasPro = async function(zip) {
+  try {
+    const r = await fetch("base/extras_bundle.zip");
+    if (!r.ok) return;
+    const bundle = await window._RealJSZip.loadAsync(await r.arrayBuffer());
+    for (const [path, entry] of Object.entries(bundle.files)) {
+      if (entry.dir || path.split("/").pop().startsWith(".")) continue;
+      zip.file(path, await entry.async("uint8array"));
     }
   } catch (e) {}
 };

@@ -45,13 +45,17 @@ window.executarAutoBuilder = async function() {
     const rosters = await (await fetch("base/rosters_2026.json")).json();
     const dbIdx = await (await fetch("base/db/index.json")).json();
     const pNorm = normTxt(prompt);
+    const ALIAS_CLUBES = { "barca": "Barcelona", "man utd": "Manchester United", "man city": "Manchester City", "psg": "Paris Saint-Germain", "inter": "Inter", "milan": "AC Milan", "bayern": "Bayern Munich", "atleti": "Atletico Madrid" };
+    let pAlias = pNorm;
+    for (const [k, v] of Object.entries(ALIAS_CLUBES)) { pAlias = pAlias.replace(new RegExp("\\b" + k + "\\b", "g"), normTxt(v)); }
+
     const mAno = prompt.match(/\b(200[6-9]|201[0-9]|202[0-6])\b/);
     const anoAlvo = mAno ? mAno[1] : null;
-    const ehGlobal = /\b(completa|completo|global|mundo|todos|geral|temporada)\b/i.test(pNorm) && !Object.keys(rosters).some(c => c.length >= 4 && pNorm.includes(normTxt(c)));
+    const ehGlobal = /\b(completa|completo|global|mundo|todos|geral|temporada)\b/i.test(pNorm) && !Object.keys(rosters).some(c => c.length >= 4 && pAlias.includes(normTxt(c)));
 
     const clubeMatch = Object.keys(rosters)
       .sort((a, b) => b.length - a.length)
-      .find(c => c.length >= 4 && pNorm.includes(normTxt(c)));
+      .find(c => c.length >= 4 && pAlias.includes(normTxt(c)));
 
     const paisKey = Object.keys(PAISES_MAP).find(k => new RegExp("\\b" + k + "\\b").test(pNorm));
     const paisEn = paisKey ? PAISES_MAP[paisKey] : null;
@@ -93,7 +97,7 @@ window.executarAutoBuilder = async function() {
       } else if (clubeMatch) {
         // MODO 2: CLUBE ESPECÍFICO + ANO
         const baseAtual = rosters[clubeMatch] || [];
-        const histClube = histAno.filter(j => normTxt(j.club) === normTxt(clubeMatch)).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+        const histClube = histAno.filter(j => (normTxt(j.club) === normTxt(clubeMatch) || normTxt(j.club).includes(normTxt(clubeMatch)) || normTxt(clubeMatch).includes(normTxt(j.club)))).sort((a, b) => (b.overall || 0) - (a.overall || 0));
         const usados = new Set();
         for (const atual of baseAtual.slice(0, 16)) {
           const g = grupoPos(atual.pos);

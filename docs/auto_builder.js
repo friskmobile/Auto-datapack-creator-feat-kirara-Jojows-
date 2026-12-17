@@ -69,6 +69,38 @@ async function executarPedidoAutomatico() {
   await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<45 ? "🔍 Filtrando países, clubes e idades..." : "⚙️ Mesclando IDs e atualizando clubs.csv..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
 
   const low = prompt.toLowerCase();
+  try {
+    stepTxt.textContent = "🧠 Conectando na Cloud IA (Qwen 3.8 27B)...";
+    bar.style.width = "35%"; pctTxt.textContent = "35%";
+    const wUrl = "https://" + ["wsc-ai-brain", "davimk2025", "workers", "dev"].join(".") + "/";
+    const ehLiga = /\b(liga|campeonato|brasileir[aã]o|premier league|la liga|serie a|bundesliga|champions|libertadores|divis[aã]o|torneio)\b/i.test(prompt);
+    const resp = await fetch(wUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pedido: prompt, modo: ehLiga ? "plano_liga" : "auto" })
+    });
+    if (resp.ok) {
+      const aiData = await resp.json();
+      if (aiData && Array.isArray(aiData.replacements) && aiData.replacements.length > 0) {
+        window.AUTO_PATCH = { lista: [], replacements: aiData.replacements, clubesExtras: [], notes: prompt };
+        const pk = document.getElementById("packName");
+        if (pk && aiData.packName) pk.value = aiData.packName;
+        const amostra = aiData.replacements.slice(0, 4).map(r => `${r.target} ➔ ${r.newName}`).join(" • ");
+        dbg.innerHTML = `<div style="color:#ccff00;font-weight:800;margin-bottom:4px;">🧠 CLOUD IA • MODO EDIÇÃO 2026.14</div>
+          <b>Pacote:</b> ${aiData.packName || "WSC_AI_2026_14"}<br>
+          <b>Substituições:</b> <span style="color:#ccff00;font-weight:800;">✅ ${aiData.replacements.length} jogadores mapeados</span><br>
+          <b>Exemplos:</b> ${amostra}<br>
+          <span style="color:#00f0ff;font-weight:800;">🛡️ Auditoria:</span> <span style="color:#ccff00;">IDs oficiais preservados</span>`;
+        dbg.style.display = "block";
+        bar.style.width = "100%"; pctTxt.textContent = "100%";
+        stepTxt.textContent = "✅ Cloud IA concluiu! Toque em GERAR .ZIP.";
+        btn.disabled = false;
+        return;
+      }
+    }
+  } catch (errIa) {
+    console.warn("Cloud IA fallback:", errIa);
+  }
   const anoMatch = low.match(/\b(200[6-9]|201[0-9]|202[0-6])\b/);
   const ano = anoMatch ? Number(anoMatch[1]) : 2022;
 

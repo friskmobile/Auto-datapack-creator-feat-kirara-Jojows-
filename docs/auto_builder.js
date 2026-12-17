@@ -99,7 +99,7 @@ window.executarAutoBuilder = async function() {
       } else if (clubeMatch) {
         // MODO 2: CLUBE ESPECÍFICO + ANO
         const baseAtual = rosters[clubeMatch] || [];
-        const histClube = histAno.filter(j => ((cleanClub(j.club) === cleanClub(clubeMatch) || normTxt(j.club).includes(cleanClub(clubeMatch)) || cleanClub(clubeMatch).includes(cleanClub(j.club))) || normTxt(j.club).includes(normTxt(clubeMatch)) || normTxt(clubeMatch).includes(normTxt(j.club)))).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+        const histClube = histAno.filter(j => j.club && cleanClub(j.club).length >= 3 && (cleanClub(j.club) === cleanClub(clubeMatch) || normTxt(j.club) === normTxt(clubeMatch))).sort((a, b) => (b.overall || 0) - (a.overall || 0));
         const usados = new Set();
         for (const atual of baseAtual.slice(0, 16)) {
           const g = grupoPos(atual.pos);

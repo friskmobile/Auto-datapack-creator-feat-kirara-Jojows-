@@ -119,3 +119,4 @@ body {
   border-radius: 10px !important;
 }
 #autoBox button[onclick^="setPromptQuick"] { display: none !important; }
+#studioProBox { display: none !important; }

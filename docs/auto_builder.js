@@ -1,3 +1,4 @@
+const cleanClub = s => normTxt(s).replace(/\b(fc|cf|ssc|ac|as|sc|cd|ca|ud|rcd|afc|cfc|sfc|sl|rb|vfb|vfl|tsg|fsv|bsc|sv|fk|sk|nk|gnk|calcio|club|deportivo|sporting)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim() || normTxt(s);
 window.AUTO_PATCH = null;
 
 const normTxt = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -77,10 +78,10 @@ window.executarAutoBuilder = async function() {
         fonte = `Conversão Global (${anoAlvo} ➔ Base Oficial)`;
         const porClube = {};
         for (const j of histAno) {
-          if (j.club) (porClube[normTxt(j.club)] ||= []).push(j);
+          if (j.club) (porClube[cleanClub(j.club)] ||= []).push(j);
         }
         for (const [clube, elencoAtual] of Object.entries(rosters)) {
-          const histClube = (porClube[normTxt(clube)] || []).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+          const histClube = (porClube[cleanClub(clube)] || []).sort((a, b) => (b.overall || 0) - (a.overall || 0));
           if (!histClube.length) continue;
           const usados = new Set();
           for (const atual of elencoAtual.slice(0, 14)) {
@@ -97,7 +98,7 @@ window.executarAutoBuilder = async function() {
       } else if (clubeMatch) {
         // MODO 2: CLUBE ESPECÍFICO + ANO
         const baseAtual = rosters[clubeMatch] || [];
-        const histClube = histAno.filter(j => (normTxt(j.club) === normTxt(clubeMatch) || normTxt(j.club).includes(normTxt(clubeMatch)) || normTxt(clubeMatch).includes(normTxt(j.club)))).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+        const histClube = histAno.filter(j => ((cleanClub(j.club) === cleanClub(clubeMatch) || normTxt(j.club).includes(cleanClub(clubeMatch)) || cleanClub(clubeMatch).includes(cleanClub(j.club))) || normTxt(j.club).includes(normTxt(clubeMatch)) || normTxt(clubeMatch).includes(normTxt(j.club)))).sort((a, b) => (b.overall || 0) - (a.overall || 0));
         const usados = new Set();
         for (const atual of baseAtual.slice(0, 16)) {
           const g = grupoPos(atual.pos);

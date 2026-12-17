@@ -137,7 +137,7 @@ async function gerarZipDatapack() {
     a.href = url;
     a.download = nomePack + ".zip";
     document.body.appendChild(a);
-    document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+    a.click();
     setTimeout(() => {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);

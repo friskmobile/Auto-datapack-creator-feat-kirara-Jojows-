@@ -127,7 +127,7 @@ async function executarPedidoAutomatico() {
   const pk = document.getElementById("packName");
   if (pk) pk.value = `Datapack_${ano}_${temasAtivos.length ? "Custom" : "WSC"}`;
 
-  const amostra = finalLista.slice(0, 4).map(j => `${j.name} (${j.overall}/${j.potential})`).join(" • ");
+  const amostra = finalLista.slice(0, 4).map(j => j.name).join(" • ");
   const mbEst = (1.54 + (finalLista.length * 24) / 1048576).toFixed(2);
 
   let statusHtml = `<div style="color:#00f0ff;font-weight:800;margin-bottom:4px;">📊 TELEMETRIA DO GERADOR</div>`;
@@ -136,7 +136,7 @@ async function executarPedidoAutomatico() {
   if (temasAtivos.length) statusHtml += `<b>Temas Injetados:</b> <span style="color:#00f0ff;">${temasAtivos.join(" + ")}</span><br>`;
   statusHtml += `<b>Total Gerado:</b> <span style="color:#ccff00;font-weight:800;">✅ ${finalLista.length.toLocaleString("pt-BR")} jogadores + Base Oficial</span><br>`;
   statusHtml += `<b>Destaques:</b> ${amostra || "Nenhum encontrado"}<br>`;
-  statusHtml += `<b>Pacote Final:</b> ~${mbEst} MB (CSV completo + Clubes)`;
+  statusHtml += `<b>Formato WSC 2026.14:</b> ID,Nome + Logos (Template Oficial)`;
 
   dbg.innerHTML = statusHtml;
   dbg.style.display = "block";

@@ -85,7 +85,7 @@ window.gerarCartaFc27 = async function() {
   ctx.fillStyle = "#ffffff"; ctx.font = "900 24px sans-serif"; ctx.textAlign = "center";
   ctx.fillText(jog.name.toUpperCase().slice(0, 18), 160, 290);
   ctx.fillStyle = "#94a3b8"; ctx.font = "700 15px sans-serif";
-  ctx.fillText(`${jog.nationality || "World"} • POT ${jog.potential || jog.overall}`, 160, 322);
+  ctx.fillText(`${jog.nationality || "World"} • WSC 2026.14`, 160, 322);
   ctx.fillStyle = "#ccff00"; ctx.font = "800 12px sans-serif";
   ctx.fillText("WSC STUDIO • EA FC 27 EDITION", 160, 405);
   ctx.textAlign = "left";

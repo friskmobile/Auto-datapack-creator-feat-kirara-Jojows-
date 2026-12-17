@@ -74,11 +74,13 @@ async function executarPedidoAutomatico() {
     bar.style.width = "35%"; pctTxt.textContent = "35%";
     const wUrl = "https://" + ["wsc-ai-brain", "davimk2025", "workers", "dev"].join(".") + "/";
     const ehLiga = /\b(liga|campeonato|brasileir[aã]o|premier league|la liga|serie a|bundesliga|champions|libertadores|divis[aã]o|torneio)\b/i.test(prompt);
-    const resp = await fetch(wUrl, {
+    const ctrl = new AbortController(); const tOut = setTimeout(() => ctrl.abort(), 12000);
+    const resp = await fetch(wUrl, { signal: ctrl.signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ pedido: prompt, modo: ehLiga ? "plano_liga" : "auto" })
     });
+    clearTimeout(tOut);
     if (resp.ok) {
       const aiData = await resp.json();
       if (aiData && Array.isArray(aiData.replacements) && aiData.replacements.length > 0) {

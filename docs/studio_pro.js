@@ -1,3 +1,4 @@
+const cleanCsvVal = s => String(s || "").replace(/[\r\n,"']/g, " ").replace(/[^\x20-\x7E\u00C0-\u00FF]/g, "").replace(/\s+/g, " ").trim();
 window.STUDIO_EXT = {
   logos: {},      // { "410": Uint8Array_PNG }
   edits: { players: {}, clubs: {}, coaches: {}, stadiums: {}, competitions: {} },

@@ -66,6 +66,7 @@ window.executarAutoBuilder = async function() {
 
   let reps = [];
   let packName = "WSC_2026_14_Custom";
+  let errMsg = "";
 
   try {
     const ctrl = new AbortController();
@@ -80,10 +81,11 @@ window.executarAutoBuilder = async function() {
     clearTimeout(tOut);
     if (resp.ok) {
       const data = await resp.json();
+      if (data.error) errMsg = JSON.stringify(data.error);
       if (data && Array.isArray(data.replacements)) reps = data.replacements;
       if (data && data.packName) packName = data.packName;
-    }
-  } catch (e) {}
+    } else { errMsg = "HTTP " + resp.status; }
+  } catch (e) { errMsg = e.message || "Falha de conexão"; }
 
   if (reps.length === 0 && /blue\s*lock|jap[aã]o/i.test(prompt)) {
     packName = "Japan_BlueLock_2026";
@@ -116,13 +118,13 @@ window.executarAutoBuilder = async function() {
       const validSet = new Set(vtList.map(norm));
       reps = reps.filter(r => validSet.has(norm(r.target)));
     }
-  } catch (e) {}
+  } catch (e) { errMsg = e.message || "Falha de conexão"; }
 
   window.AUTO_PATCH = { lista: [], replacements: reps, clubesExtras: [], notes: prompt };
   const pk = document.getElementById("packName");
   if (pk) pk.value = packName;
 
-  const amostra = reps.slice(0, 4).map(r => `${r.target} ➔ ${r.newName}`).join(" • ") || "Base Oficial Sincronizada";
+  const amostra = reps.slice(0, 4).map(r => `${r.target} ➔ ${r.newName}`).join(" • ") || (errMsg ? "⚠️ " + errMsg : "Base Oficial Sincronizada");
   if (dbg) {
     dbg.innerHTML = `<div style="color:#ccff00;font-weight:900;margin-bottom:6px;">⚡ RESUMO DO DATAPACK • WSC 2026.14</div>
       <b>Pacote:</b> ${packName}<br>

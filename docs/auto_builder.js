@@ -81,6 +81,7 @@ window.executarAutoBuilder = async function() {
           if (j.club) (porClube[cleanClub(j.club)] ||= []).push(j);
         }
         for (const [clube, elencoAtual] of Object.entries(rosters)) {
+          if (!TOP6_FIRST_DIV.has(cleanClub(clube))) continue;
           const histClube = (porClube[cleanClub(clube)] || []).sort((a, b) => (b.overall || 0) - (a.overall || 0));
           if (!histClube.length) continue;
           const usados = new Set();

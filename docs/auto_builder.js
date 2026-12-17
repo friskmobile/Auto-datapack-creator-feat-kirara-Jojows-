@@ -9,6 +9,12 @@ const grupoPos = p => {
   return "MID";
 };
 
+const PAISES_MAP = {
+  "brasil": "Brazil", "brazil": "Brazil", "argentina": "Argentina", "franca": "France", "france": "France",
+  "alemanha": "Germany", "germany": "Germany", "espanha": "Spain", "spain": "Spain", "italia": "Italy", "italy": "Italy",
+  "inglaterra": "England", "england": "England", "portugal": "Portugal", "holanda": "Netherlands", "japao": "Japan", "japan": "Japan"
+};
+
 window.executarAutoBuilder = async function() {
   const inp = document.getElementById("aiPrompt");
   const btn = document.getElementById("btnRunAi");
@@ -20,16 +26,16 @@ window.executarAutoBuilder = async function() {
 
   const prompt = (inp ? inp.value : "").trim();
   if (prompt.length < 4) {
-    alert("Digite o pedido (ex: Manchester United 2021, Brasil 2006, Flamengo 2019 ou Japão Blue Lock).");
+    alert("Digite o pedido (ex: Temporada 2014 completa, Brasil 2006, Manchester United 2021 ou Japão Blue Lock).");
     return;
   }
 
   if (btn) btn.disabled = true;
   if (prog) prog.style.display = "block";
   if (dbg) dbg.style.display = "none";
-  if (bar) bar.style.width = "30%";
-  if (pctTxt) pctTxt.textContent = "30%";
-  if (stepTxt) stepTxt.textContent = "⚡ Consultando banco relacional 2006–2026...";
+  if (bar) bar.style.width = "25%";
+  if (pctTxt) pctTxt.textContent = "25%";
+  if (stepTxt) stepTxt.textContent = "⚡ Carregando motor relacional 2006–2026...";
 
   let reps = [];
   let packName = prompt.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "WSC_2026_14_Pack";
@@ -41,45 +47,92 @@ window.executarAutoBuilder = async function() {
     const pNorm = normTxt(prompt);
     const mAno = prompt.match(/\b(200[6-9]|201[0-9]|202[0-6])\b/);
     const anoAlvo = mAno ? mAno[1] : null;
+    const ehGlobal = /\b(completa|completo|global|mundo|todos|geral|temporada)\b/i.test(pNorm) && !Object.keys(rosters).some(c => c.length >= 4 && pNorm.includes(normTxt(c)));
 
-    // 1. Procura se o usuário citou algum dos 561 clubes reais + um ano (ex: "Manchester United 2021")
     const clubeMatch = Object.keys(rosters)
       .sort((a, b) => b.length - a.length)
       .find(c => c.length >= 4 && pNorm.includes(normTxt(c)));
 
-    if (clubeMatch && anoAlvo && dbIdx[anoAlvo]) {
-      if (stepTxt) stepTxt.textContent = `🏟️ Pareando elenco histórico de ${clubeMatch} (${anoAlvo})...`;
-      const baseAtual = rosters[clubeMatch] || [];
-      let histClube = [];
-      for (const sh of dbIdx[anoAlvo]) {
-        const arr = await (await fetch("base/db/" + sh)).json();
-        histClube.push(...arr.filter(j => normTxt(j.club) === normTxt(clubeMatch)));
-      }
-      histClube.sort((a, b) => (b.overall || 0) - (a.overall || 0));
+    const paisKey = Object.keys(PAISES_MAP).find(k => new RegExp("\\b" + k + "\\b").test(pNorm));
+    const paisEn = paisKey ? PAISES_MAP[paisKey] : null;
 
-      if (baseAtual.length > 0 && histClube.length > 0) {
-        const usadosHist = new Set();
+    if (anoAlvo && dbIdx[anoAlvo]) {
+      let histAno = [];
+      for (let i = 0; i < dbIdx[anoAlvo].length; i++) {
+        const sh = dbIdx[anoAlvo][i];
+        const pct = Math.min(85, 25 + Math.round(((i + 1) / dbIdx[anoAlvo].length) * 60));
+        if (bar) bar.style.width = pct + "%";
+        if (pctTxt) pctTxt.textContent = pct + "%";
+        if (stepTxt) stepTxt.textContent = `📦 Lendo banco histórico ${anoAlvo} (${i + 1}/${dbIdx[anoAlvo].length})...`;
+        const arr = await (await fetch("base/db/" + sh)).json();
+        histAno.push(...arr);
+      }
+
+      if (ehGlobal) {
+        // MODO 1: TEMPORADA GLOBAL COMPLETA (Todos os 561 clubes de uma vez!)
+        fonte = `Conversão Global (${anoAlvo} ➔ Base Oficial)`;
+        const porClube = {};
+        for (const j of histAno) {
+          if (j.club) (porClube[normTxt(j.club)] ||= []).push(j);
+        }
+        for (const [clube, elencoAtual] of Object.entries(rosters)) {
+          const histClube = (porClube[normTxt(clube)] || []).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+          if (!histClube.length) continue;
+          const usados = new Set();
+          for (const atual of elencoAtual.slice(0, 14)) {
+            const g = grupoPos(atual.pos);
+            const idxH = histClube.findIndex((h, idx) => !usados.has(idx) && grupoPos(h.position) === g);
+            if (idxH !== -1) {
+              usados.add(idxH);
+              if (normTxt(atual.name) !== normTxt(histClube[idxH].name)) {
+                reps.push({ target: atual.name, newName: histClube[idxH].name });
+              }
+            }
+          }
+        }
+      } else if (clubeMatch) {
+        // MODO 2: CLUBE ESPECÍFICO + ANO
+        const baseAtual = rosters[clubeMatch] || [];
+        const histClube = histAno.filter(j => normTxt(j.club) === normTxt(clubeMatch)).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+        const usados = new Set();
         for (const atual of baseAtual.slice(0, 16)) {
           const g = grupoPos(atual.pos);
-          const candIdx = histClube.findIndex((h, idx) => !usadosHist.has(idx) && grupoPos(h.position) === g);
-          if (candIdx !== -1) {
-            usadosHist.add(candIdx);
-            const novoNome = histClube[candIdx].name;
-            if (normTxt(atual.name) !== normTxt(novoNome)) {
-              reps.push({ target: atual.name, newName: novoNome });
+          const idxH = histClube.findIndex((h, idx) => !usados.has(idx) && grupoPos(h.position) === g);
+          if (idxH !== -1) {
+            usados.add(idxH);
+            if (normTxt(atual.name) !== normTxt(histClube[idxH].name)) {
+              reps.push({ target: atual.name, newName: histClube[idxH].name });
+            }
+          }
+        }
+      } else if (paisEn) {
+        // MODO 3: SELEÇÃO NACIONAL + ANO (ex: Brasil 2006)
+        fonte = `Seleção Nacional (${paisEn} ${anoAlvo})`;
+        const atualNac = histAno.filter(j => normTxt(j.nationality) === normTxt(paisEn)).sort((a, b) => (b.overall || 0) - (a.overall || 0));
+        // Busca jogadores atuais daquela nacionalidade nos rosters
+        const allAtual = Object.values(rosters).flat();
+        const basePais = allAtual.filter(x => atualNac.some(h => normTxt(h.name) === normTxt(x.name))).slice(0, 22);
+        const usados = new Set();
+        for (const atual of basePais) {
+          const g = grupoPos(atual.pos);
+          const idxH = atualNac.findIndex((h, idx) => !usados.has(idx) && grupoPos(h.position) === g);
+          if (idxH !== -1) {
+            usados.add(idxH);
+            if (normTxt(atual.name) !== normTxt(atualNac[idxH].name)) {
+              reps.push({ target: atual.name, newName: atualNac[idxH].name });
             }
           }
         }
       }
     }
 
-    // 2. Fallback para Cloud IA quando for pedido criativo/fictício (ex: Blue Lock) ou seleção sem clube no rosters
+    // MODO 4: CLOUD IA COM GROUNDING REAL (Temas criativos/fictícios)
     if (reps.length === 0) {
       fonte = "Motor Híbrido + Grounding Real";
       if (stepTxt) stepTxt.textContent = "⚡ Mapeando elenco personalizado...";
       const listaClube = clubeMatch ? rosters[clubeMatch].slice(0, 14).map(x => `${x.name} (${x.pos})`).join(", ") : "";
       const pedidoEnriquecido = listaClube
-        ? `${prompt}. USE OBRIGATORIAMENTE como "target" apenas nomes desta lista real do clube: [${listaClube}].`
+        ? `${prompt}. USE OBRIGATORIAMENTE como "target" apenas nomes desta lista real: [${listaClube}].`
         : prompt;
 
       const ctrl = new AbortController();

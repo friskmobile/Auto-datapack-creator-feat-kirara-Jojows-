@@ -60,8 +60,9 @@ window.consultarIaExterna = async function(pedido) {
       return {
         packName: plano.packName || "Liga_Completa_WSC",
         replacements: allReplacements,
-        clubs: [],
-        coaches: []
+        clubRenames: times.map(t => ({ target: t.targetClub, newName: t.newClub })),
+        coachRenames: times.map(t => ({ target: t.targetClub, newName: t.newCoach })),
+        compRename: plano.competition || null
       };
     }
   }

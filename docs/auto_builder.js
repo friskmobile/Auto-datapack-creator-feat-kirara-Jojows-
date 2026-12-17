@@ -79,6 +79,11 @@ async function executarPedidoAutomatico() {
   const start = Date.now();
   await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<45 ? "🔍 Filtrando países, clubes e idades..." : "⚙️ Mesclando IDs e atualizando clubs.csv..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
 
+  if (!prompt || prompt.trim().length < 4) {
+    alert("Digite o que você deseja criar (ex: Brasil 2006, Flamengo 2019 ou Japão Blue Lock).");
+    btn.disabled = false;
+    return;
+  }
   prompt = normalizarPedidoUsuario(prompt);
   const low = prompt.toLowerCase();
   try {

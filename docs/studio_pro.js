@@ -1,3 +1,12 @@
+window._BUNDLE_CACHE = window._BUNDLE_CACHE || {};
+async function fetchCachedBuf(url) {
+  if (window._BUNDLE_CACHE[url]) return window._BUNDLE_CACHE[url];
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Falha ao carregar " + url + " (HTTP " + r.status + ")");
+  const buf = r;
+  window._BUNDLE_CACHE[url] = buf;
+  return buf;
+}
 const cleanCsvVal = s => String(s || "").replace(/[\r\n,"']/g, " ").replace(/[^\x20-\x7E\u00C0-\u00FF]/g, "").replace(/\s+/g, " ").trim();
 window.STUDIO_EXT = {
   logos: {},      // { "410": Uint8Array_PNG }
@@ -195,12 +204,14 @@ window.gerarZipDatapack = async function() {
     zip.folder("club_logos");
     zip.folder("competition_logos");
     for (const [lid, b] of Object.entries(window.COMP_LOGOS || {})) zip.file("competition_logos/" + lid + ".png", b);
-    if (typeof window.incluirTodosEscudosBase === "function") await window.incluirTodosEscudosBase(zip);
+    if (typeof window.incluirTodosEscudosBase === "function") if (btnZip) btnZip.textContent = "⏳ 2/3 EMPACOTANDO 4.123 ESCUDOS...";
+    await window.incluirTodosEscudosBase(zip);
     if (typeof window.incluirExtrasPro === "function") await window.incluirExtrasPro(zip);
     for (const [cid, pngBytes] of Object.entries(window.STUDIO_EXT.logos)) {
       zip.file("club_logos/" + cid + ".png", pngBytes);
     }
 
+    if (btnZip) btnZip.textContent = "⏳ 3/3 FINALIZANDO .ZIP...";
     const blob = await zip.generateAsync({ type: "blob" }), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = nomePack + ".zip"; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
   } catch (err) { alert("Erro ao empacotar: " + err.message); }
@@ -214,7 +225,7 @@ document.querySelectorAll("button[onclick*=gerarZip]").forEach(b => b.setAttribu
 window.incluirTodosEscudosBase = async function(zip) {
   try {
     const r = await fetch("base/logos_index.json");
-    if (!r.ok) return;
+    
     const lista = await r.json();
     // Baixa em lotes de 50 para não travar a rede do celular
     for (let i = 0; i < lista.length; i += 50) {
@@ -235,9 +246,9 @@ window.incluirTodosEscudosBase = async function(zip) {
 // Substitui o download de 4.689 requests pelo bundle único ultra-rápido
 window.incluirTodosEscudosBase = async function(zip) {
   try {
-    const r = await fetch("base/logos_bundle.zip");
-    if (!r.ok) return;
-    const buf = await r.arrayBuffer();
+    const r = await fetchCachedBuf("base/logos_bundle.zip");
+    
+    const buf = r;
     const OrigZip = window.JSZip;
     if (!window._RealJSZip) {
       await new Promise((res, rej) => {
@@ -260,9 +271,9 @@ window.incluirTodosEscudosBase = async function(zip) {
 
 window.incluirExtrasPro = async function(zip) {
   try {
-    const r = await fetch("base/extras_bundle.zip");
-    if (!r.ok) return;
-    const bundle = await window._RealJSZip.loadAsync(await r.arrayBuffer());
+    const r = await fetchCachedBuf("base/extras_bundle.zip");
+    
+    const bundle = await window._RealJSZip.loadAsync(r);
     for (const [path, entry] of Object.entries(bundle.files)) {
       if (entry.dir || path.split("/").pop().startsWith(".")) continue;
       zip.file(path, await entry.async("uint8array"));

@@ -1,3 +1,14 @@
+function normalizarPedidoUsuario(txt) {
+  return String(txt || "")
+    .replace(/\bblue\s*lok\b/gi, "Blue Lock")
+    .replace(/\bflamngo\b/gi, "Flamengo")
+    .replace(/\bbrasileirao\b/gi, "Brasileirão")
+    .replace(/\bselecao\b/gi, "Seleção")
+    .replace(/\bjapao\b/gi, "Japão")
+    .replace(/\balemanha\b/gi, "Alemanha")
+    .replace(/\bfranca\b/gi, "França")
+    .trim();
+}
 window.AUTO_PATCH = { lista: [], clubesExtras: [], notes: "" };
 
 const PAIS_MAP = {
@@ -68,6 +79,7 @@ async function executarPedidoAutomatico() {
   const start = Date.now();
   await new Promise(r => { const iv = setInterval(() => { const p = Math.min(99, Math.floor(((Date.now()-start)/totalMs)*100)); bar.style.width = p+"%"; pctTxt.textContent = p+"%"; stepTxt.textContent = p<45 ? "🔍 Filtrando países, clubes e idades..." : "⚙️ Mesclando IDs e atualizando clubs.csv..."; if (Date.now()-start >= totalMs) { clearInterval(iv); r(); } }, 150); });
 
+  prompt = normalizarPedidoUsuario(prompt);
   const low = prompt.toLowerCase();
   try {
     stepTxt.textContent = "⚡ Processando mapeamento de elenco...";

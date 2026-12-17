@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WSC Studio Mobile</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=40" />
+  <link rel="stylesheet" href="style.css?v=41" />
   <style>
 :root{--bg:#07090e;--panel:#10141f;--lime:#ccff00;--cyan:#00f0ff;--txt:#f4f7ff;--mut:#8895b3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
 .btn-del{background:rgba(255,42,95,.15);border:1px solid #ff2a5f;color:#ff2a5f;width:32px;height:32px;font-weight:800}
 </style>
 <style>div:has(#pName),section:has(#pName),div:has(button[onclick*='adicionar']){display:none!important;}</style>
-  <link rel="stylesheet" href="fc27_theme.css?v=40">
+  <link rel="stylesheet" href="fc27_theme.css?v=41">
 </head>
 <body>
   <header>
@@ -55,7 +55,7 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
     <button type="button" onclick="document.getElementById('aiPrompt').value='Real Madrid 2018'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Real Madrid 2018</button>
     <button type="button" onclick="document.getElementById('aiPrompt').value='Barcelona 2010'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Barcelona 2010</button>
     <button type="button" onclick="document.getElementById('aiPrompt').value='Temporada 2010 completa'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Temporada 2010 completa</button>
-    <button type="button" onclick="document.getElementById('aiPrompt').value='Flamengo 2019'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Flamengo 2019</button>
+    <button type="button" onclick="document.getElementById('aiPrompt').value='Liverpool 2019'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Liverpool 2019</button>
   </div>
 </div>
 <div style="margin-bottom:10px;">
@@ -84,7 +84,7 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
     <option value="2006">Temporada 2006</option>
   </select>
 </div>
-<textarea id="aiPrompt" rows="3" placeholder="Descreva o datapack (ex: Seleção do Blue Lock no Japão, Brasil 2006, Flamengo 2019)..." style="width:100%;box-sizing:border-box;font-family:inherit;margin-bottom:12px;resize:vertical;"></textarea>
+<textarea id="aiPrompt" rows="3" placeholder="Descreva o datapack (ex: Seleção do Blue Lock no Japão, Brasil 2006, Liverpool 2019)..." style="width:100%;box-sizing:border-box;font-family:inherit;margin-bottom:12px;resize:vertical;"></textarea>
   <button id="btnRunAi" type="button" onclick="window.executarAutoBuilder()" style="width:100%;padding:15px;border:none;font-size:.92rem;cursor:pointer;">⚡ PROCESSAR E MONTAR DATAPACK</button>
   <div id="aiProgressWrap" style="display:none;margin-top:14px;">
     <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:800;color:#ccff00;margin-bottom:5px;">
@@ -143,14 +143,14 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
   <div class="bottom-bar">
     <button class="btn-build" onclick="gerarZipDatapack()">⚡ Gerar .ZIP do Datapack</button>
   </div>
-  <script src="jszip.min.js?v=40"></script>
-<script src="app.js?v=40"></script>
-  <script src="auto_builder.js?v=40"></script>
+  <script src="jszip.min.js?v=41"></script>
+<script src="app.js?v=41"></script>
+  <script src="auto_builder.js?v=41"></script>
   
-  <script src="studio_pro.js?v=40"></script>
-  <script src="remix_engine.js?v=40"></script>
-  <script src="card_studio.js?v=40"></script>
-  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=40");</script>
+  <script src="studio_pro.js?v=41"></script>
+  <script src="remix_engine.js?v=41"></script>
+  <script src="card_studio.js?v=41"></script>
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=41");</script>
 <div style="text-align:center;margin:18px 0 30px;font-size:.72rem;color:#6ee7b7;opacity:.75;">
   WSC Studio • Patch 2026.14 • <a href="#" onclick="caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload(true));return false;" style="color:#ccff00;text-decoration:underline;">Forçar Atualização</a>
 </div>

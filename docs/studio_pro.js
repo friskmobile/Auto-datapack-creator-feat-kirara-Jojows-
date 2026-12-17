@@ -212,7 +212,7 @@ window.gerarZipDatapack = async function() {
     }
 
     if (btnZip) btnZip.textContent = "⏳ 3/3 FINALIZANDO .ZIP...";
-    const blob = await zip.generateAsync({ type: "blob" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+    const blob = await zip.generateAsync({ type: "blob", compression: "STORE", streamFiles: true }), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = nomePack + ".zip"; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
   } catch (err) { alert("Erro ao empacotar: " + err.message); }
 };

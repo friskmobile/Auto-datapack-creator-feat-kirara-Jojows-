@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WSC Studio Mobile</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=42" />
+  <link rel="stylesheet" href="style.css?v=43" />
   <style>
 :root{--bg:#07090e;--panel:#10141f;--lime:#ccff00;--cyan:#00f0ff;--txt:#f4f7ff;--mut:#8895b3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
 .btn-del{background:rgba(255,42,95,.15);border:1px solid #ff2a5f;color:#ff2a5f;width:32px;height:32px;font-weight:800}
 </style>
 <style>div:has(#pName),section:has(#pName),div:has(button[onclick*='adicionar']){display:none!important;}</style>
-  <link rel="stylesheet" href="fc27_theme.css?v=42">
+  <link rel="stylesheet" href="fc27_theme.css?v=43">
 </head>
 <body>
   <header>
@@ -40,52 +40,47 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
   </header>
 
 <div id="autoBox" style="margin-bottom:16px;">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
     <div>
-      <div style="font-size:1.1rem;font-weight:900;color:#ccff00;letter-spacing:.6px;">⚡ CENTRAL DE DATAPACKS</div>
-      <div style="font-size:.75rem;color:#a7f3d0;margin-top:2px;">Gerador Inteligente 2006–2026 • Elencos & Clubes</div>
+      <div style="font-size:1rem;font-weight:900;color:#ccff00;letter-spacing:.5px;">🏆 TEMPORADAS COMPLETAS</div>
+      <div style="font-size:.74rem;color:#94a3b8;">Pacotes testados e validados no WSC (Patch 2026.14 • Apenas Nomes)</div>
     </div>
-    <span class="hud-badge"><span class="hud-dot"></span>2026.14 PRO</span>
+    <span style="background:rgba(204,255,0,.12);border:1px solid #ccff00;color:#ccff00;font-size:.68rem;font-weight:800;padding:4px 8px;border-radius:99px;">BETA v1.0</span>
   </div>
-  <div style="background:rgba(204,255,0,0.07);border:1px solid rgba(204,255,0,0.35);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:.76rem;line-height:1.4;color:#e2e8f0;">
-  <div style="color:#ccff00;font-weight:800;margin-bottom:4px;">⚠️ LEIA ANTES DE GERAR (BETA v1.0):</div>
-  <div>• <b>Seja específico:</b> Use <b>Clube + Ano (2006–2026)</b> ou <b>Temporada [Ano] completa</b> (Primeiras Divisões: 5 Grandes Ligas + Brasileirão).</div>
-  <div style="margin-top:3px;">• <b>Apenas Nomes:</b> Esta versão altera <b>somente os nomes</b> dos elencos sobre a base oficial 2026.14 (sem criar clubes novos ou editar overalls).</div>
-  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
-    <button type="button" onclick="document.getElementById('aiPrompt').value='Real Madrid 2018'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Real Madrid 2018</button>
-    <button type="button" onclick="document.getElementById('aiPrompt').value='Barcelona 2010'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Barcelona 2010</button>
-    <button type="button" onclick="document.getElementById('aiPrompt').value='Temporada 2010 completa'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Temporada 2010 completa</button>
-    <button type="button" onclick="document.getElementById('aiPrompt').value='Liverpool 2019'" style="background:#1e293b;color:#ccff00;border:1px solid #ccff00;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:700;">Liverpool 2019</button>
+
+  <!-- CARD 1: TEMPORADA 2010 (VALIDADA) -->
+  <div style="background:rgba(15,23,42,.85);border:1px solid #ccff00;border-radius:12px;padding:14px;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="color:#fff;font-size:.95rem;">⚽ Temporada 2010 Completa</strong>
+      <span style="background:#10b981;color:#052e16;font-size:.66rem;font-weight:900;padding:3px 8px;border-radius:6px;">✅ VALIDADA</span>
+    </div>
+    <div style="font-size:.76rem;color:#cbd5e1;line-height:1.4;margin-bottom:10px;">
+      Primeiras Divisões (5 Grandes Ligas + Brasileirão • 1.514 IDs reais).<br>
+      <span style="color:#94a3b8;">Inclui: Real Madrid (CR7, Kaká, Casillas), Barça (Messi, Xavi, Iniesta), Bayern (Robben, Neuer).</span>
+    </div>
+    <button id="btnRunAi" type="button" onclick="document.getElementById('aiPrompt').value='Temporada 2010 completa';window.executarAutoBuilder()" style="width:100%;background:#ccff00;color:#090d16;font-weight:900;border-radius:8px;padding:13px;border:none;font-size:.88rem;cursor:pointer;">⚡ GERAR TEMPORADA 2010 COMPLETA</button>
   </div>
-</div>
-<div style="margin-bottom:10px;">
-  <select id="selTemporada" onchange="const t=document.getElementById('aiPrompt'),v=t.value.trim();if(this.value){t.value=!v?'Temporada '+this.value+' completa':(/20\d\d/.test(v)?v.replace(/20\d\d/,this.value):v+' '+this.value);}" style="width:100%;background:#0f172a;color:#ccff00;border:1px solid #ccff00;border-radius:8px;padding:10px;font-weight:800;font-size:.82rem;">
-    <option value="">📅 Escolher Temporada (2006–2026)...</option>
-    <option value="2026">Temporada 2026</option>
-    <option value="2025">Temporada 2025</option>
-    <option value="2024">Temporada 2024</option>
-    <option value="2023">Temporada 2023</option>
-    <option value="2022">Temporada 2022</option>
-    <option value="2021">Temporada 2021</option>
-    <option value="2020">Temporada 2020</option>
-    <option value="2019">Temporada 2019</option>
-    <option value="2018">Temporada 2018</option>
-    <option value="2017">Temporada 2017</option>
-    <option value="2016">Temporada 2016</option>
-    <option value="2015">Temporada 2015</option>
-    <option value="2014">Temporada 2014</option>
-    <option value="2013">Temporada 2013</option>
-    <option value="2012">Temporada 2012</option>
-    <option value="2011">Temporada 2011</option>
-    <option value="2010">Temporada 2010</option>
-    <option value="2009">Temporada 2009</option>
-    <option value="2008">Temporada 2008</option>
-    <option value="2007">Temporada 2007</option>
-    <option value="2006">Temporada 2006</option>
-  </select>
-</div>
-<textarea id="aiPrompt" rows="3" placeholder="Descreva o datapack (ex: Seleção do Blue Lock no Japão, Brasil 2006, Liverpool 2019)..." style="width:100%;box-sizing:border-box;font-family:inherit;margin-bottom:12px;resize:vertical;"></textarea>
-  <button id="btnRunAi" type="button" onclick="window.executarAutoBuilder()" style="width:100%;padding:15px;border:none;font-size:.92rem;cursor:pointer;">⚡ PROCESSAR E MONTAR DATAPACK</button>
+
+  <!-- CARD 2: TEMPORADA 2018 (EM VALIDAÇÃO) -->
+  <div style="background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:12px;margin-bottom:10px;opacity:.8;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <strong style="color:#e2e8f0;font-size:.88rem;">⚽ Temporada 2018 Completa</strong>
+      <span style="background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.4);font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:6px;">🛠️ EM VALIDAÇÃO</span>
+    </div>
+    <div style="font-size:.73rem;color:#94a3b8;">Real Madrid Tricampeão (CR7, Bale, Modrić), Liverpool (Salah, Mané, Firmino) e mais. Em breve!</div>
+  </div>
+
+  <!-- CARD 3: TEMPORADA 2014 (EM VALIDAÇÃO) -->
+  <div style="background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:12px;margin-bottom:6px;opacity:.8;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <strong style="color:#e2e8f0;font-size:.88rem;">⚽ Temporada 2014 Completa</strong>
+      <span style="background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.4);font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:6px;">🛠️ EM VALIDAÇÃO</span>
+    </div>
+    <div style="font-size:.73rem;color:#94a3b8;">Napoli (Higuaín, Mertens, Hamšík), Barça MSN, Atlético de Madrid Campeão e mais. Em breve!</div>
+  </div>
+
+  <textarea id="aiPrompt" style="display:none;">Temporada 2010 completa</textarea>
+
   <div id="aiProgressWrap" style="display:none;margin-top:14px;">
     <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:800;color:#ccff00;margin-bottom:5px;">
       <span id="aiStepTxt">⚡ Processando...</span>
@@ -143,14 +138,14 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
   <div class="bottom-bar">
     <button class="btn-build" onclick="gerarZipDatapack()">⚡ Gerar .ZIP do Datapack</button>
   </div>
-  <script src="jszip.min.js?v=42"></script>
-<script src="app.js?v=42"></script>
-  <script src="auto_builder.js?v=42"></script>
+  <script src="jszip.min.js?v=43"></script>
+<script src="app.js?v=43"></script>
+  <script src="auto_builder.js?v=43"></script>
   
-  <script src="studio_pro.js?v=42"></script>
-  <script src="remix_engine.js?v=42"></script>
-  <script src="card_studio.js?v=42"></script>
-  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=42");</script>
+  <script src="studio_pro.js?v=43"></script>
+  <script src="remix_engine.js?v=43"></script>
+  <script src="card_studio.js?v=43"></script>
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=43");</script>
 <div style="text-align:center;margin:18px 0 30px;font-size:.72rem;color:#6ee7b7;opacity:.75;">
   WSC Studio • Patch 2026.14 • <a href="#" onclick="caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload(true));return false;" style="color:#ccff00;text-decoration:underline;">Forçar Atualização</a>
 </div>

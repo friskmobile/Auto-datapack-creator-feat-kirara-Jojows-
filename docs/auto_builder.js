@@ -106,6 +106,18 @@ window.executarAutoBuilder = async function() {
     ];
   }
 
+  
+  // Filtra apenas targets que existem de verdade no players.csv da base 2026.14
+  try {
+    const vtRes = await fetch("base/valid_targets.json");
+    if (vtRes.ok) {
+      const vtList = await vtRes.json();
+      const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      const validSet = new Set(vtList.map(norm));
+      reps = reps.filter(r => validSet.has(norm(r.target)));
+    }
+  } catch (e) {}
+
   window.AUTO_PATCH = { lista: [], replacements: reps, clubesExtras: [], notes: prompt };
   const pk = document.getElementById("packName");
   if (pk) pk.value = packName;

@@ -116,5 +116,81 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
 <div style="text-align:center;margin:18px 0 30px;font-size:.72rem;color:#6ee7b7;opacity:.75;">
   WSC Studio • Patch 2026.14 • <a href="#" onclick="caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload(true));return false;" style="color:#ccff00;text-decoration:underline;">Forçar Atualização</a>
 </div>
+
+<script src="jszip.min.js?v=26"></script>
+<script>
+window.gerarZipMestre = async function() {
+  const btn = document.querySelector("button[onclick*=gerarZip], #btnDownloadZip");
+  const orig = btn ? btn.textContent : "";
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 1/3 LENDO CSVs..."; }
+    const zip = new JSZip();
+    const nomePack = (document.getElementById("packName")?.value || "WSC_2026_14_Custom").trim();
+    const baseFiles = ["players.csv", "clubs.csv", "coaches.csv", "competitions.csv", "stadiums.csv", "unbundled_clubs.csv"];
+
+    for (const bf of baseFiles) {
+      const r = await fetch("base/" + bf);
+      if (!r.ok) continue;
+      let txt = await r.text();
+      if (bf === "players.csv" && Array.isArray(window.AUTO_PATCH?.replacements) && window.AUTO_PATCH.replacements.length > 0) {
+        const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        const clean = s => String(s || "").replace(/[\r\n,"']/g, " ").replace(/[^\x20-\x7E\u00C0-\u00FF]/g, "").replace(/\s+/g, " ").trim();
+        const lines = txt.split(/\r?\n/);
+        const usados = new Set();
+        for (const rep of window.AUTO_PATCH.replacements) {
+          const alvo = norm(rep.target);
+          const novo = clean(rep.newName);
+          if (!alvo || !novo) continue;
+          const idx = lines.findIndex((l, i) => !usados.has(i) && l.includes(",") && norm(l.slice(l.indexOf(",") + 1)) === alvo);
+          if (idx !== -1) {
+            usados.add(idx);
+            lines[idx] = lines[idx].split(",")[0].trim() + "," + novo;
+          }
+        }
+        txt = lines.join("\n");
+      }
+      zip.file(bf, txt);
+    }
+
+    zip.file("settings.csv", ["DataPackID," + nomePack.toLowerCase(), "TemplateName,default", "DataPackAuthor,WSC_Studio_FriskMobile", "DataPackNotes," + (window.AUTO_PATCH?.notes || "WSC 2026.14")].join("\n"));
+    zip.file("CHANGELOG.txt", "WSC Studio 2026.14\nPedido: " + (window.AUTO_PATCH?.notes || "Base Oficial"));
+
+    if (btn) btn.textContent = "⏳ 2/3 BAIXANDO 4.123 ESCUDOS (16MB)...";
+    const rLogos = await fetch("base/logos_bundle.zip");
+    if (!rLogos.ok) throw new Error("Falha ao baixar escudos: HTTP " + rLogos.status);
+    const bLogos = await JSZip.loadAsync(await rLogos.arrayBuffer());
+    for (const [fn, entry] of Object.entries(bLogos.files)) {
+      if (!entry.dir) zip.file("club_logos/" + fn, await entry.async("uint8array"));
+    }
+
+    if (btn) btn.textContent = "⏳ 3/3 ADICIONANDO LOGOS E COMPACTANDO...";
+    const rExtras = await fetch("base/extras_bundle.zip");
+    if (rExtras.ok) {
+      const bExtras = await JSZip.loadAsync(await rExtras.arrayBuffer());
+      for (const [p, entry] of Object.entries(bExtras.files)) {
+        if (!entry.dir && !p.split("/").pop().startsWith(".")) zip.file(p, await entry.async("uint8array"));
+      }
+    }
+
+    const blob = await zip.generateAsync({ type: "blob", compression: "STORE", streamFiles: true });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = nomePack + ".zip"; document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+  } catch (e) {
+    alert("Erro: " + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
+};
+setInterval(() => {
+  document.querySelectorAll("button").forEach(b => {
+    if (/GERAR\s*\.ZIP/i.test(b.textContent) && !b.dataset.mestre) {
+      b.dataset.mestre = "1";
+      b.onclick = (e) => { e.preventDefault(); e.stopImmediatePropagation(); window.gerarZipMestre(); };
+    }
+  });
+}, 300);
+</script>
+
 </body>
 </html>

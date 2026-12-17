@@ -55,7 +55,7 @@ window.gerarCartaFc27 = async function() {
 
   let jog = (window.AUTO_PATCH?.lista || []).find(j => j.name.toLowerCase().includes(q));
   if (!jog && window.Historico) {
-    for (const yr of) {
+    for (const yr of ["2022","2018","2014","2010"]) {
       try {
         const l = await window.Historico.carregarAno(yr);
         jog = l.find(j => j.name.toLowerCase().includes(q));

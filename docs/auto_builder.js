@@ -70,7 +70,7 @@ async function executarPedidoAutomatico() {
 
   const low = prompt.toLowerCase();
   try {
-    stepTxt.textContent = "🧠 Conectando na Cloud IA (Qwen 3.8 27B)...";
+    stepTxt.textContent = "⚡ Processando mapeamento de elenco...";
     bar.style.width = "35%"; pctTxt.textContent = "35%";
     const wUrl = "https://" + ["wsc-ai-brain", "davimk2025", "workers", "dev"].join(".") + "/";
     const ehLiga = /\b(liga|campeonato|brasileir[aã]o|premier league|la liga|serie a|bundesliga|champions|libertadores|divis[aã]o|torneio)\b/i.test(prompt);
@@ -86,14 +86,14 @@ async function executarPedidoAutomatico() {
         const pk = document.getElementById("packName");
         if (pk && aiData.packName) pk.value = aiData.packName;
         const amostra = aiData.replacements.slice(0, 4).map(r => `${r.target} ➔ ${r.newName}`).join(" • ");
-        dbg.innerHTML = `<div style="color:#ccff00;font-weight:800;margin-bottom:4px;">🧠 CLOUD IA • MODO EDIÇÃO 2026.14</div>
+        dbg.innerHTML = `<div style="color:#ccff00;font-weight:800;margin-bottom:4px;">⚡ MOTOR DE EDIÇÃO • WSC 2026.14</div>
           <b>Pacote:</b> ${aiData.packName || "WSC_AI_2026_14"}<br>
           <b>Substituições:</b> <span style="color:#ccff00;font-weight:800;">✅ ${aiData.replacements.length} jogadores mapeados</span><br>
           <b>Exemplos:</b> ${amostra}<br>
           <span style="color:#00f0ff;font-weight:800;">🛡️ Auditoria:</span> <span style="color:#ccff00;">IDs oficiais preservados</span>`;
         dbg.style.display = "block";
         bar.style.width = "100%"; pctTxt.textContent = "100%";
-        stepTxt.textContent = "✅ Cloud IA concluiu! Toque em GERAR .ZIP.";
+        stepTxt.textContent = "✅ Datapack montado! Toque em GERAR .ZIP abaixo.";
         btn.disabled = false;
         return;
       }

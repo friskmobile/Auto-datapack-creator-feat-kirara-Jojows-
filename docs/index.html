@@ -38,6 +38,29 @@ button[onclick*="gerarZip"]{position:fixed;bottom:12px;left:14px;right:14px;padd
     </div>
     <span class="badge-update" id="syncStatus">SYNC...</span>
   </header>
+
+<div id="autoBox" style="margin-bottom:16px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;">
+    <div>
+      <div style="font-size:1.1rem;font-weight:900;color:#ccff00;letter-spacing:.6px;">⚡ CENTRAL DE DATAPACKS</div>
+      <div style="font-size:.75rem;color:#a7f3d0;margin-top:2px;">Gerador Inteligente 2006–2026 • Elencos & Clubes</div>
+    </div>
+    <span class="hud-badge"><span class="hud-dot"></span>2026.14 PRO</span>
+  </div>
+  <textarea id="aiPrompt" rows="3" placeholder="Descreva o datapack (ex: Seleção do Blue Lock no Japão, Brasil 2006, Flamengo 2019)..." style="width:100%;box-sizing:border-box;font-family:inherit;margin-bottom:12px;resize:vertical;"></textarea>
+  <button id="btnRunAi" type="button" onclick="window.executarAutoBuilder()" style="width:100%;padding:15px;border:none;font-size:.92rem;cursor:pointer;">⚡ PROCESSAR E MONTAR DATAPACK</button>
+  <div id="aiProgressWrap" style="display:none;margin-top:14px;">
+    <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:800;color:#ccff00;margin-bottom:5px;">
+      <span id="aiStepTxt">⚡ Processando...</span>
+      <span id="aiPctTxt">0%</span>
+    </div>
+    <div style="width:100%;height:8px;background:rgba(0,0,0,.55);border-radius:99px;overflow:hidden;">
+      <div id="aiBar" style="width:0%;height:100%;background:linear-gradient(90deg,#ccff00,#10b981);transition:width .25s;"></div>
+    </div>
+  </div>
+  <div id="aiDebugBox" style="display:none;margin-top:14px;padding:13px;font-size:.8rem;line-height:1.55;color:#ecfdf5;"></div>
+</div>
+
   <div class="container">
     <div class="tabs">
       <button class="tab-btn" onclick="carregarCopa('2010', this)">2010</button>

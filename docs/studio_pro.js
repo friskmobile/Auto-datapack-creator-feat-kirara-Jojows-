@@ -154,6 +154,7 @@ function initStudioProUI() {
 }
 
 window.gerarZipDatapack = async function() {
+  const btnZip = document.querySelector("button[onclick*=gerarZip]");
   try {
     const zip = new window.JSZip(), nomePack = (document.getElementById("packName")?.value || "WSC_Official_Pro").trim();
     const baseFiles = ["players.csv", "clubs.csv", "coaches.csv", "competitions.csv", "stadiums.csv", "unbundled_clubs.csv"];

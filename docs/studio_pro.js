@@ -281,3 +281,12 @@ window.incluirExtrasPro = async function(zip) {
     }
   } catch (e) {}
 };
+
+// Garante que o botão verde sempre use a função completa com os bundles de escudos e logos
+setInterval(() => {
+  const b = document.querySelector("button[onclick*=gerarZip], #btnDownloadZip");
+  if (b && b.getAttribute("data-v22") !== "1") {
+    b.setAttribute("data-v22", "1");
+    b.onclick = (e) => { e.preventDefault(); window.gerarZipDatapack(); };
+  }
+}, 400);

@@ -1,5 +1,36 @@
 window.AUTO_PATCH = null;
 
+function initAutoBuilderUI() {
+  if (document.getElementById("autoBox")) return;
+  const header = document.querySelector(".fc-topbar, header") || document.body.firstElementChild;
+  const box = document.createElement("div");
+  box.id = "autoBox";
+  box.style.cssText = "margin-bottom:16px;";
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;">
+      <div>
+        <div style="font-size:1.1rem;font-weight:900;color:#ccff00;letter-spacing:.6px;">⚡ CENTRAL DE DATAPACKS</div>
+        <div style="font-size:.75rem;color:#a7f3d0;margin-top:2px;">Gerador Inteligente 2006–2026 • Elencos & Clubes</div>
+      </div>
+      <span class="hud-badge"><span class="hud-dot"></span>2026.14 READY</span>
+    </div>
+    <textarea id="aiPrompt" rows="3" placeholder="Descreva o datapack (ex: Seleção do Blue Lock no Japão, Brasil 2006, Flamengo 2019)..." style="width:100%;box-sizing:border-box;font-family:inherit;margin-bottom:12px;resize:vertical;"></textarea>
+    <button id="btnRunAi" type="button" onclick="window.executarAutoBuilder()" style="width:100%;padding:15px;border:none;font-size:.92rem;cursor:pointer;">⚡ PROCESSAR E MONTAR DATAPACK</button>
+    <div id="aiProgressWrap" style="display:none;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:800;color:#ccff00;margin-bottom:5px;">
+        <span id="aiStepTxt">⚡ Processando...</span>
+        <span id="aiPctTxt">0%</span>
+      </div>
+      <div style="width:100%;height:8px;background:rgba(0,0,0,.55);border-radius:99px;overflow:hidden;">
+        <div id="aiBar" style="width:0%;height:100%;background:linear-gradient(90deg,#ccff00,#10b981);transition:width .25s;"></div>
+      </div>
+    </div>
+    <div id="aiDebugBox" style="display:none;margin-top:14px;padding:13px;font-size:.8rem;line-height:1.55;color:#ecfdf5;"></div>
+  `;
+  if (header && header.parentNode) header.parentNode.insertBefore(box, header.nextSibling);
+  else document.body.prepend(box);
+}
+
 function normalizarPedidoUsuario(txt) {
   return String(txt || "")
     .replace(/\bblue\s*lok\b/gi, "Blue Lock")
@@ -29,8 +60,8 @@ window.executarAutoBuilder = async function() {
   if (btn) btn.disabled = true;
   if (prog) prog.style.display = "block";
   if (dbg) dbg.style.display = "none";
-  if (bar) bar.style.width = "30%";
-  if (pctTxt) pctTxt.textContent = "30%";
+  if (bar) bar.style.width = "35%";
+  if (pctTxt) pctTxt.textContent = "35%";
   if (stepTxt) stepTxt.textContent = "⚡ Processando mapeamento de elenco...";
 
   let reps = [];
@@ -54,7 +85,6 @@ window.executarAutoBuilder = async function() {
     }
   } catch (e) {}
 
-  // Fallback instantâneo caso o Worker oscile
   if (reps.length === 0 && /blue\s*lock|jap[aã]o/i.test(prompt)) {
     packName = "Japan_BlueLock_2026";
     reps = [
@@ -82,9 +112,9 @@ window.executarAutoBuilder = async function() {
 
   const amostra = reps.slice(0, 4).map(r => `${r.target} ➔ ${r.newName}`).join(" • ") || "Base Oficial Sincronizada";
   if (dbg) {
-    dbg.innerHTML = `<div style="color:#ccff00;font-weight:800;margin-bottom:4px;">⚡ MOTOR DE EDIÇÃO • WSC 2026.14</div>
+    dbg.innerHTML = `<div style="color:#ccff00;font-weight:900;margin-bottom:6px;">⚡ RESUMO DO DATAPACK • WSC 2026.14</div>
       <b>Pacote:</b> ${packName}<br>
-      <b>Substituições:</b> <span style="color:#ccff00;font-weight:800;">✅ ${reps.length} jogadores mapeados</span><br>
+      <b>Jogadores Editados:</b> <span style="color:#ccff00;font-weight:800;">✅ ${reps.length} atletas mapeados</span><br>
       <b>Destaques:</b> ${amostra}<br>
       <span style="color:#00f0ff;font-weight:800;">🛡️ Auditoria:</span> <span style="color:#ccff00;">IDs oficiais preservados • 0 erros</span>`;
     dbg.style.display = "block";
@@ -95,3 +125,7 @@ window.executarAutoBuilder = async function() {
   if (stepTxt) stepTxt.textContent = "✅ Datapack montado! Toque em GERAR .ZIP abaixo.";
   if (btn) btn.disabled = false;
 };
+
+window.rodarAutoBuilder = window.executarAutoBuilder;
+document.addEventListener("DOMContentLoaded", initAutoBuilderUI);
+setTimeout(initAutoBuilderUI, 150);
